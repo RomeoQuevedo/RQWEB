@@ -1,7 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from "react";
-import { getProduct } from "@/lib/products";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
+import type { Product } from "@/lib/productTypes";
+
+type Lookup = (slug: string) => Product | undefined;
 
 const STORAGE_KEY = "rq-cart-v1";
 const MAX_QTY = 10;
@@ -30,7 +32,7 @@ function clampQty(qty: number): number {
 }
 
 /** Drop anything that no longer matches the catalog (removed products, stale sizes, bad data). */
-function sanitize(raw: unknown): CartItem[] {
+function sanitize(raw: unknown, getProduct: Lookup): CartItem[] {
   if (!Array.isArray(raw)) return [];
   const out: CartItem[] = [];
   for (const entry of raw) {
@@ -69,10 +71,10 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-function readStorage(): CartItem[] {
+function readStorage(getProduct: Lookup): CartItem[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? sanitize(JSON.parse(raw)) : [];
+    return raw ? sanitize(JSON.parse(raw), getProduct) : [];
   } catch {
     return [];
   }
@@ -93,6 +95,7 @@ type CartContextValue = {
   count: number;
   subtotal: number;
   maxQty: number;
+  getProduct: Lookup;
   add: (item: CartItem) => void;
   setQty: (key: string, qty: number) => void;
   remove: (key: string) => void;
@@ -101,14 +104,25 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-export function CartProvider({ children }: { children: ReactNode }) {
+/**
+ * `catalog` comes from the server layout rather than a client-side import of data/products.json,
+ * so editing products in the admin panel refreshes the page data instead of forcing a full reload.
+ */
+export function CartProvider({ children, catalog }: { children: ReactNode; catalog: Product[] }) {
   const [state, dispatch] = useReducer(reducer, { items: [], hydrated: false });
 
+  const getProduct = useMemo<Lookup>(() => {
+    const bySlug = new Map(catalog.map((p) => [p.slug, p]));
+    return (slug) => bySlug.get(slug);
+  }, [catalog]);
+  const getProductRef = useRef(getProduct);
+  getProductRef.current = getProduct;
+
   useEffect(() => {
-    dispatch({ type: "hydrate", items: readStorage() });
+    dispatch({ type: "hydrate", items: readStorage(getProductRef.current) });
 
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) dispatch({ type: "hydrate", items: readStorage() });
+      if (e.key === STORAGE_KEY) dispatch({ type: "hydrate", items: readStorage(getProductRef.current) });
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -142,12 +156,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       count,
       subtotal,
       maxQty: MAX_QTY,
+      getProduct,
       add,
       setQty,
       remove,
       clear,
     };
-  }, [state, add, setQty, remove, clear]);
+  }, [state, getProduct, add, setQty, remove, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

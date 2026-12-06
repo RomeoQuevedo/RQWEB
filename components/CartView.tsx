@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { formatPrice } from "@/lib/format";
-import { getProduct } from "@/lib/products";
 import { lineKey, useCart } from "./CartProvider";
 import { ProductArt } from "./ProductArt";
 
 export function CartView() {
-  const { items, hydrated, subtotal, count, maxQty, setQty, remove } = useCart();
+  const { items, hydrated, subtotal, count, maxQty, getProduct, setQty, remove } = useCart();
   const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

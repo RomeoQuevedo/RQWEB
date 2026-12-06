@@ -50,6 +50,7 @@ app/
   cart/                    Cart page
   checkout/success/        Post-payment page (clears the cart)
   contact/                 Bookings & press form
+  admin/                   Store admin panel (local dev only)
   api/checkout/route.ts    Creates a Stripe Checkout Session (server-validated prices)
   api/contact/route.ts     Contact form endpoint (logs; TODO: email provider)
   api/newsletter/route.ts  Newsletter endpoint (logs; TODO: mailing list provider)
@@ -58,10 +59,14 @@ app/
 components/                Navbar, Footer, Hero, ProductCard, ProductArt, AddToCart, CartProvider, …
 lib/
   site.ts                  Name, nickname, bio, stats, ring stats, timeline, championships, socials
-  products.ts              Product catalog (source of truth for prices)
+  products.ts              Reads the catalog from data/products.json (source of truth for prices)
+  productTypes.ts          Product type + option lists
+  productValidation.ts     Product validation shared by the admin form and API
+  server/                  Admin file storage + request guard (server only)
   events.ts                Events calendar
   format.ts                Price/date formatting
-public/products/           Product photos go here
+data/products.json         The product catalog (edited by the admin panel)
+public/products/           Product photos (uploaded by the admin panel)
 ```
 
 ## Editing content
@@ -73,37 +78,38 @@ All editable content lives in `lib/`:
 - **`lib/events.ts`** — add an object per event. `date` is `YYYY-MM-DD`; events on or after today are
   "upcoming", older ones move to "Past events" automatically (pages re-render hourly). Omit `ticketUrl`
   to show "Tickets TBA".
-- **`lib/products.ts`** — the store catalog (see below).
+- **Products** — use the admin panel (see below).
 
-## Adding products
+## Managing products (admin panel)
 
-Add an entry to the `products` array in `lib/products.ts`:
+The store has an admin panel for adding, editing and deleting products and uploading photos.
 
-```ts
-{
-  id: "p-011",                       // unique, stable
-  slug: "cuba-flag-tee",             // URL: /store/cuba-flag-tee
-  name: "Cuba Flag Tee",
-  price: 3400,                       // in cents → $34.00
-  compareAtPrice: 4000,              // optional, shows a struck-through price
-  category: "Apparel",               // Apparel | Accessories | Collectibles | Signed
-  description: "…",
-  details: ["100% cotton"],          // optional bullet list
-  sizes: ["S", "M", "L", "XL"],      // optional; apparel shows a size picker when set
-  badge: "New",                      // optional: New, Sale, Limited, Signed…
-  featured: true,                    // optional; featured items appear on the home page
-  colors: { bg: "#0D1A4F", accent: "#F5C518", icon: "tee" }, // placeholder art
-  image: "/products/cuba-flag-tee.jpg",                        // optional real photo
-}
-```
+1. Run `npm run dev` and open **http://localhost:3000/admin** (or click **Manage products** on the store page).
+2. **Add product**, or **Edit** / **Delete** any existing one. The form shows a live preview of the store card.
+3. Changes are saved to `data/products.json`, and uploaded photos to `public/products/`.
+4. To publish, commit and push those files. Vercel rebuilds the live site automatically:
 
-Prices shown on the site and charged at checkout both come from this file — the checkout API ignores any
-price sent by the browser.
+   ```bash
+   git add data public/products
+   git commit -m "Update store products"
+   git push
+   ```
 
-### Adding real product photos
+How it's protected:
 
-1. Drop the image in `public/products/` (square images work best, e.g. 1200×1200 JPG/WebP).
-2. Set `image: "/products/your-file.jpg"` on the product.
+- The admin panel **only exists while running `npm run dev` on your computer.** On the live site `/admin` and
+  `/api/admin/*` return 404, so nobody else can reach it.
+- `npm run dev` only listens on `127.0.0.1`, so other devices on your network can't open it either.
+- Admin requests must come from a `localhost` page in your own browser; other websites can't trigger changes.
+
+Notes:
+
+- Prices are entered in dollars and stored in cents. The checkout API always uses these stored prices and
+  ignores any price sent by the browser.
+- Photos: JPG, PNG, WebP or AVIF, up to 5 MB; square images (e.g. 1200×1200) look best. Replacing or deleting a
+  product removes its old photo file if no other product uses it.
+- Changing a product's URL (slug) changes its link, so old links to it will stop working.
+- You can also edit `data/products.json` by hand; the fields are defined in `lib/productTypes.ts`.
 
 `ProductArt` automatically switches from the SVG placeholder to an optimized `next/image` when `image` is set.
 The portrait placeholder on the Home/About pages is `components/PhotoPlaceholder.tsx` — replace it with
@@ -135,7 +141,7 @@ Shipping countries are set in `app/api/checkout/route.ts` (`allowed_countries`).
 
 - [ ] Replace every `TODO` in `lib/` with real, verified data
 - [ ] Real social profile URLs and bookings email in `lib/site.ts`
-- [ ] Product photos in `public/products/` and real prices
+- [ ] Product photos and real prices (via the admin panel)
 - [ ] Wire `/api/contact` and `/api/newsletter` to an email / mailing-list provider
 - [ ] Live Stripe key, shipping options and a fulfillment webhook
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the production domain

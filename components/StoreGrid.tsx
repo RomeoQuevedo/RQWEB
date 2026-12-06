@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { categories, type Category, type Product } from "@/lib/products";
+import { categories, type Category, type Product } from "@/lib/productTypes";
 import { ProductCard } from "./ProductCard";
 
 type Sort = "featured" | "price-asc" | "price-desc";
