@@ -20,6 +20,13 @@ export const site = {
   contactEmail: "bookings@example.com",
 };
 
+// Entrance theme, played from the home hero. The file lives in /public/audio.
+// TODO: replace the title with the song's real name
+export const themeSong = {
+  src: "/audio/entrance-theme.m4a",
+  title: "Entrance theme",
+};
+
 export const nav = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { HavanaArt, MiamiRingArt, MiamiSunsetArt } from "./art/HeroArt";
+import { ThemePlayer } from "./ThemePlayer";
 
 /** Poster collage: one large Miami sunset panel with the name, plus "La Habana" and "Miami" panels. */
 export function Hero() {
@@ -29,6 +30,7 @@ export function Hero() {
                 See next match
               </Link>
             </div>
+            <ThemePlayer />
           </div>
         </div>
 
