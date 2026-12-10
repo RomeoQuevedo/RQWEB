@@ -151,15 +151,28 @@ Shipping countries are set in `app/api/checkout/route.ts` (`allowed_countries`).
 `shipping_options` or `automatic_tax` there. For order fulfillment, set up a Stripe webhook for
 `checkout.session.completed` (not included).
 
-## Deploying to Vercel
+## Deploying to Hostinger (Business plan, Node.js app)
 
-1. Push this project to a GitHub/GitLab/Bitbucket repository.
-2. In Vercel, **Add New → Project** and import the repository (framework preset: Next.js, defaults are fine).
-3. Under **Settings → Environment Variables**, add:
-   - `NEXT_PUBLIC_SITE_URL` = your production URL (e.g. `https://romeoquevedo.com`)
-   - `STRIPE_SECRET_KEY` = your live key (use a test key for Preview deployments)
-4. Deploy. Add your custom domain under **Settings → Domains**, then redeploy so `NEXT_PUBLIC_SITE_URL`
-   matches it.
+The live site runs as a Node.js app on Hostinger, deployed from the `main` branch on GitHub.
+Every push to `main` rebuilds and redeploys it.
+
+1. In hPanel go to **Websites → Add website → Node.js Apps** and choose **Import Git repository**.
+   Authorize GitHub and pick `RomeoQuevedo/RQWEB`, branch `main`.
+2. Build settings (Next.js is detected automatically):
+   - Node.js version: **20** or newer
+   - Build command: `npm run build`
+   - Start command: `npm start`
+3. Environment variables:
+   - `NEXT_PUBLIC_SITE_URL` = `https://your-domain.com` (no trailing slash)
+   - `STRIPE_SECRET_KEY` = your Stripe secret key (leave empty until the store is ready; checkout
+     then shows a "not set up yet" message)
+4. Choose your Hostinger domain for the app and deploy. hPanel points the domain and issues the free
+   SSL certificate.
+
+`NEXT_PUBLIC_SITE_URL` is baked in at build time, so redeploy after changing it.
+
+**Updating products:** the admin panel only runs on your computer (`npm run dev`, then Ctrl+Alt+A on
+the About page). Save your changes, then commit and push to `main`; Hostinger redeploys with them.
 
 ## Launch checklist
 
