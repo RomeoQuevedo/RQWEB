@@ -684,6 +684,12 @@ button {
   background: var(--panel);
 }
 
+.hero__panel > .hero__photo {
+  object-fit: cover;
+  /* keep Romeo's face in frame when the panel crops the wide image */
+  object-position: 50% 22%;
+}
+
 .hero__panel > svg {
   position: absolute;
   inset: 0;
@@ -789,11 +795,22 @@ button {
 /* Entrance theme player (hero) */
 .theme-player {
   display: grid;
-  grid-template-columns: auto auto;
+  gap: 10px;
+  justify-items: start;
+}
+
+.theme-player__tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.theme-player__status {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: start;
-  column-gap: 12px;
-  row-gap: 8px;
+  gap: 6px 12px;
+  min-height: 1.4em;
 }
 
 .theme-player__btn {
@@ -877,9 +894,8 @@ button {
 }
 
 .theme-player__bar {
-  grid-column: 1 / -1;
   display: block;
-  width: min(100%, 320px);
+  width: min(60vw, 260px);
   height: 3px;
   border-radius: 2px;
   background: rgba(255, 241, 224, 0.18);
@@ -893,7 +909,6 @@ button {
 }
 
 .theme-player__error {
-  grid-column: 1 / -1;
   font-size: 0.9rem;
   color: var(--gold);
 }
@@ -1881,19 +1896,47 @@ button {
 
 .photo-frame {
   position: relative;
-  aspect-ratio: 4 / 5;
-  max-width: 520px;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  justify-self: center;
   overflow: hidden;
   border: 3px solid var(--ink);
   border-radius: 18px;
+  background: var(--ink);
   box-shadow: 10px 10px 0 var(--pink);
 }
 
-.photo-frame svg,
 .photo-frame img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
+}
+
+/* Sunset glow at the edges and a dusk fade at the feet, so the grey studio backdrop sits in the palette */
+.photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(27, 11, 46, 0) 72%, rgba(27, 11, 46, 0.55) 100%),
+    radial-gradient(120% 90% at 50% 40%, rgba(106, 44, 145, 0) 60%, rgba(106, 44, 145, 0.35) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 241, 224, 0.08);
+}
+
+.photo-frame__mark {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  left: 14px;
+  width: 44px;
+  height: 44px;
+}
+
+@media (min-width: 900px) {
+  .split > .photo-frame {
+    justify-self: end;
+  }
 }
 
 .ring-stats {
@@ -2015,59 +2058,8 @@ button {
 }
 
 /* ==========================================================================
-   Newsletter + forms
+   Forms
    ========================================================================== */
-.newsletter {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(36px, 6vw, 64px) 0;
-  background:
-    radial-gradient(60% 120% at 100% 100%, rgba(255, 46, 136, 0.35), transparent 60%),
-    radial-gradient(50% 100% at 0% 0%, rgba(25, 211, 197, 0.18), transparent 60%),
-    var(--panel);
-  border-top: 3px solid var(--ink);
-}
-
-.newsletter__inner {
-  display: grid;
-  gap: 24px;
-  align-items: end;
-}
-
-@media (min-width: 900px) {
-  .newsletter__inner {
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-  }
-}
-
-.newsletter h2 {
-  font-size: clamp(2.5rem, 6vw, 3.5rem);
-  font-weight: 900;
-  text-transform: uppercase;
-  text-shadow: 4px 4px 0 var(--ink);
-}
-
-.newsletter p {
-  margin-top: 10px;
-  color: #eadcf2;
-}
-
-.newsletter__form {
-  display: grid;
-  gap: 10px;
-}
-
-.newsletter__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.newsletter__row .input {
-  flex: 1 1 220px;
-}
-
 .form {
   display: grid;
   gap: 20px;
@@ -2199,6 +2191,25 @@ button {
 }
 
 .footer ul a:hover {
+  color: var(--teal);
+}
+
+.contact-socials {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.contact-socials svg {
   color: var(--teal);
 }
 

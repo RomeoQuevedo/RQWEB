@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminShortcut } from "@/components/admin/AdminShortcut";
 import { PageHeader } from "@/components/PageHeader";
-import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
+import { Portrait } from "@/components/Portrait";
 import { SectionTitle } from "@/components/SectionTitle";
 import { bio, championships, ringStats, site, timeline } from "@/lib/site";
 
@@ -24,7 +24,7 @@ export default function AboutPage() {
 
       <section className="section" aria-labelledby="bio-title">
         <div className="container split">
-          <PhotoPlaceholder />
+          <Portrait photo="studio" priority />
           <div>
             <SectionTitle id="bio-title" title="Biography" />
             <div className="prose">

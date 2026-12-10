@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
-import { HavanaArt, MiamiRingArt, MiamiSunsetArt } from "./art/HeroArt";
+import { MiamiSunsetArt } from "./art/HeroArt";
 import { ThemePlayer } from "./ThemePlayer";
 
 /** Poster collage: one large Miami sunset panel with the name, plus "La Habana" and "Miami" panels. */
@@ -35,14 +36,28 @@ export function Hero() {
         </div>
 
         <div className="hero__panel hero__panel--havana">
-          <HavanaArt />
+          <Image
+            src="/images/romeo-habana.jpg"
+            alt="Romeo Quevedo in a white suit on a cobblestone street in La Habana at sunset, with a classic car and the Malecón behind him"
+            fill
+            priority
+            sizes="(min-width: 900px) 35vw, 50vw"
+            className="hero__photo"
+          />
           <span className="hero__city script neon-pink" lang="es">
             La Habana
           </span>
         </div>
 
         <div className="hero__panel hero__panel--miami">
-          <MiamiRingArt />
+          <Image
+            src="/images/romeo-miami.jpg"
+            alt="Romeo Quevedo on the Miami waterfront at sunset, next to a classic car and palm trees"
+            fill
+            priority
+            sizes="(min-width: 900px) 35vw, 50vw"
+            className="hero__photo"
+          />
           <span className="hero__city script neon-teal">Miami</span>
         </div>
       </div>

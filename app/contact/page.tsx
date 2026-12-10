@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
+import { SocialIcon } from "@/components/Icons";
 import { PageHeader } from "@/components/PageHeader";
-import { site } from "@/lib/site";
+import { site, socials } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Bookings & press",
@@ -37,6 +38,20 @@ export default function ContactPage() {
               <p>
                 <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
               </p>
+            </div>
+            <div>
+              <h2>Follow</h2>
+              <ul className="contact-socials">
+                {socials.map((s) => (
+                  <li key={s.platform}>
+                    <a href={s.url} target="_blank" rel="noopener noreferrer">
+                      <SocialIcon platform={s.platform} size={18} />
+                      {s.label}
+                      <span className="visually-hidden"> (opens in new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </aside>
         </div>

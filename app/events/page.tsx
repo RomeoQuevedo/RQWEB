@@ -34,7 +34,7 @@ export default function EventsPage() {
               ))}
             </ul>
           ) : (
-            <p className="muted">No dates announced yet — join the newsletter to hear first.</p>
+            <p className="muted">No dates announced yet. Check back soon or follow Romeo on social media.</p>
           )}
         </div>
       </section>

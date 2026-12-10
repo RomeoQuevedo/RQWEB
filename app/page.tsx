@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { EventCard } from "@/components/EventCard";
 import { Hero } from "@/components/Hero";
-import { Newsletter } from "@/components/Newsletter";
-import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
+import { Portrait } from "@/components/Portrait";
 import { ProductCard } from "@/components/ProductCard";
 import { SectionTitle } from "@/components/SectionTitle";
 import { StatStrip } from "@/components/StatStrip";
@@ -65,7 +64,7 @@ export default function HomePage() {
 
       <section className="section section--panel" aria-labelledby="bio-title">
         <div className="container split">
-          <PhotoPlaceholder />
+          <Portrait />
           <div className="bio-teaser__text">
             <SectionTitle id="bio-title" title="From La Habana to Miami" />
             <p className="bio-teaser__quote script neon-pink" lang="es">
@@ -78,8 +77,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <Newsletter />
     </>
   );
 }

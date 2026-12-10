@@ -16,16 +16,17 @@ export const site = {
   heroLede:
     "Placeholder intro — one or two lines on who Romeo is in the ring and what fans can expect. Edit in lib/site.ts.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  // TODO: replace with the real bookings / press inbox
-  contactEmail: "bookings@example.com",
+  // Bookings / press inbox, shown on the Contact page
+  contactEmail: "elcubanorq@gmail.com",
 };
 
-// Entrance theme, played from the home hero. The file lives in /public/audio.
-// TODO: replace the title with the song's real name
-export const themeSong = {
-  src: "/audio/entrance-theme.m4a",
-  title: "Entrance theme",
-};
+// Songs played from the home hero (files live in /public/audio). Each gets its own button, shown
+// in capitals ("PLAY CUBA LIBRE"). The first song plays once on its own when the site is opened.
+export const themeSongs = [
+  { id: "cuba-libre", src: "/audio/cuba-libre.m4a", title: "Cuba Libre" },
+  { id: "la-presion", src: "/audio/la-presion.m4a", title: "La Presión" },
+  { id: "asere-asere", src: "/audio/asere-asere.m4a", title: "Asere Asere" },
+];
 
 export const nav = [
   { href: "/", label: "Home" },
@@ -37,13 +38,11 @@ export const nav = [
 
 export type SocialPlatform = "instagram" | "x" | "youtube" | "tiktok" | "facebook";
 
-// TODO: replace with Romeo's real profile URLs (remove any he doesn't use)
+// Romeo's official profiles, shown in the footer and on the Contact page
 export const socials: { platform: SocialPlatform; label: string; url: string }[] = [
-  { platform: "instagram", label: "Instagram", url: "https://www.instagram.com/" },
-  { platform: "x", label: "X (Twitter)", url: "https://x.com/" },
-  { platform: "youtube", label: "YouTube", url: "https://www.youtube.com/" },
-  { platform: "tiktok", label: "TikTok", url: "https://www.tiktok.com/" },
-  { platform: "facebook", label: "Facebook", url: "https://www.facebook.com/" },
+  { platform: "facebook", label: "Facebook", url: "https://www.facebook.com/TheOfficialCubanoRQ" },
+  { platform: "youtube", label: "YouTube", url: "https://www.youtube.com/@ELCUBANORQ" },
+  { platform: "instagram", label: "Instagram", url: "https://www.instagram.com/theofficialcubanorq" },
 ];
 
 // TODO: replace with real numbers — "00" values are obvious placeholders

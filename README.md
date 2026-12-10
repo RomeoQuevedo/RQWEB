@@ -58,7 +58,7 @@ Never commit `.env.local` — it's already in `.gitignore`.
 
 ```
 app/
-  page.tsx                 Home (hero, stats, featured merch, events, bio teaser, newsletter)
+  page.tsx                 Home (hero, stats, featured merch, events, bio teaser)
   about/                   Biography, ring stats, timeline, championships
   events/                  Upcoming + past events
   store/                   Product grid with category filter + sort
@@ -69,7 +69,6 @@ app/
   admin/                   Store admin panel (local dev only)
   api/checkout/route.ts    Creates a Stripe Checkout Session (server-validated prices)
   api/contact/route.ts     Contact form endpoint (logs; TODO: email provider)
-  api/newsletter/route.ts  Newsletter endpoint (logs; TODO: mailing list provider)
   sitemap.ts, robots.ts, opengraph-image.tsx, icon.svg
   globals.css              Design tokens + all styles
 components/                Navbar, Footer, Hero, PageHeader, SunsetBand, ProductCard, ProductArt, CartProvider, …
@@ -135,8 +134,10 @@ Notes:
 Until a product has a photo, `ProductArt` draws an illustrated tile: the item shape over a Miami sunset,
 night skyline, beach or La Habana scene, picked with **Illustration scene** in the admin form.
 It switches to an optimized `next/image` automatically once `image` is set.
-The portrait placeholder on the Home/About pages is `components/PhotoPlaceholder.tsx` — replace it with
-`next/image` the same way once a real photo is available.
+The portraits are `components/Portrait.tsx`: the Home page uses `public/images/romeo-cuba-flag.jpg`
+and the About page uses `public/images/romeo-portrait.jpg`. The frame takes each photo's own shape,
+so a replacement can be any size. The hero's La Habana and Miami panels use `public/images/romeo-habana.jpg` and
+`romeo-miami.jpg`.
 
 ## Payments (Stripe)
 
@@ -165,6 +166,6 @@ Shipping countries are set in `app/api/checkout/route.ts` (`allowed_countries`).
 - [ ] Replace every `TODO` in `lib/` with real, verified data
 - [ ] Real social profile URLs and bookings email in `lib/site.ts`
 - [ ] Product photos and real prices (via the admin panel)
-- [ ] Wire `/api/contact` and `/api/newsletter` to an email / mailing-list provider
+- [ ] Wire `/api/contact` to an email provider
 - [ ] Live Stripe key, shipping options and a fulfillment webhook
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the production domain
