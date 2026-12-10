@@ -59,7 +59,7 @@ export function Newsletter() {
               aria-invalid={invalid || undefined}
               aria-describedby="newsletter-status"
             />
-            <button type="submit" className="btn btn--red" disabled={status.kind === "sending"}>
+            <button type="submit" className="btn btn--pink" disabled={status.kind === "sending"}>
               {status.kind === "sending" ? "Joining…" : "Subscribe"}
             </button>
           </div>

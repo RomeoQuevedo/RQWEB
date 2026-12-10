@@ -1,44 +1,47 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { HavanaArt, MiamiRingArt, MiamiSunsetArt } from "./art/HeroArt";
 
+/** Poster collage: one large Miami sunset panel with the name, plus "La Habana" and "Miami" panels. */
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-name">
-      <div className="container">
-        <p className="hero__tagline">
-          <span>LA HABANA, CUBA</span>
-          <span className="flag-dot" aria-hidden="true" />
-          <span lang="es">El Campeón</span>
-        </p>
-      </div>
-
-      {/* Ropes are full-bleed siblings of each name line, so they frame the name and never cross other copy */}
-      <h1 id="hero-name" className="hero__name">
-        <span className="rope rope--red" aria-hidden="true" />
-        <span className="hero__line container">
-          <span className="hero__first">{site.firstName}</span>
-        </span>
-        <span className="rope rope--gold" aria-hidden="true" />
-        <span className="hero__line container">
-          <span className="hero__last">{site.lastName}</span>
-        </span>
-        <span className="rope rope--blue" aria-hidden="true" />
-      </h1>
-
-      <div className="container">
-        <div className="hero__body">
-          <p className="hero__nickname" lang="es">
-            {site.nickname}
-          </p>
-          <p className="hero__lede">{site.heroLede}</p>
-          <div className="btn-row">
-            <Link href="/store" className="btn btn--red">
-              Shop Merch
-            </Link>
-            <Link href="/events" className="btn btn--outline">
-              Next Event
-            </Link>
+      <div className="hero__grid">
+        <div className="hero__panel hero__panel--main">
+          <MiamiSunsetArt />
+          <div className="hero__copy">
+            <p className="hero__tagline script neon-pink" lang="es">
+              {site.tagline}
+            </p>
+            <h1 id="hero-name" className="hero__name">
+              <span className="hero__line">{site.firstName}</span>
+              <span className="hero__line">{site.lastName}</span>
+            </h1>
+            <p className="hero__nickname" lang="es">
+              {site.nickname}
+            </p>
+            <p className="hero__lede">{site.heroLede}</p>
+            <div className="btn-row">
+              <Link href="/store" className="btn btn--pink">
+                Shop merch
+              </Link>
+              <Link href="/events" className="btn btn--sand">
+                See next match
+              </Link>
+            </div>
           </div>
+        </div>
+
+        <div className="hero__panel hero__panel--havana">
+          <HavanaArt />
+          <span className="hero__city script neon-pink" lang="es">
+            La Habana
+          </span>
+        </div>
+
+        <div className="hero__panel hero__panel--miami">
+          <MiamiRingArt />
+          <span className="hero__city script neon-teal">Miami</span>
         </div>
       </div>
     </section>

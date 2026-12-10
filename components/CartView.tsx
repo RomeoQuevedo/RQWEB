@@ -41,7 +41,7 @@ export function CartView() {
       <div className="empty-state">
         <h2 style={{ fontSize: "1.75rem" }}>Your cart is empty</h2>
         <p className="muted">Gear up before the next show.</p>
-        <Link href="/store" className="btn btn--red">
+        <Link href="/store" className="btn btn--pink">
           Shop Merch
         </Link>
       </div>
@@ -121,7 +121,7 @@ export function CartView() {
         <p className="muted" style={{ fontSize: "0.875rem" }}>
           Shipping and taxes are calculated at checkout. Secure payment by Stripe.
         </p>
-        <button type="button" className="btn btn--red btn--block" onClick={checkout} disabled={checkingOut}>
+        <button type="button" className="btn btn--pink btn--block" onClick={checkout} disabled={checkingOut}>
           {checkingOut ? "Redirecting…" : "Checkout"}
         </button>
         <div role="alert" aria-live="assertive">

@@ -115,7 +115,7 @@ export function ContactForm() {
       </div>
 
       <div>
-        <button type="submit" className="btn btn--red" disabled={status === "sending"}>
+        <button type="submit" className="btn btn--pink" disabled={status === "sending"}>
           {status === "sending" ? "Sending…" : "Send message"}
         </button>
       </div>

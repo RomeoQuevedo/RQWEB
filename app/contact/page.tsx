@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
+import { PageHeader } from "@/components/PageHeader";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -12,12 +13,9 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <header className="page-header">
-        <div className="container">
-          <h1>Bookings &amp; press</h1>
-          <p>Promoters, media and brands — tell us about your event or project and we&apos;ll be in touch.</p>
-        </div>
-      </header>
+      <PageHeader title="Bookings & press" script="Hablemos">
+        <p>Promoters, media and brands — tell us about your event or project and we&apos;ll be in touch.</p>
+      </PageHeader>
       <section className="section">
         <div className="container contact-layout">
           <ContactForm />

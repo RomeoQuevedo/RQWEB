@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-/** Gold "RQ" monogram in a chamfered frame — used as the logo mark. */
+/** "RQ" monogram sticker in a gold-to-orange gradient — the logo mark. */
 export function Monogram({ className = "monogram", title }: { className?: string; title?: string }) {
   const gid = `mg-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
@@ -13,20 +13,20 @@ export function Monogram({ className = "monogram", title }: { className?: string
     >
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFE27A" />
-          <stop offset="0.5" stopColor="#F5C518" />
-          <stop offset="1" stopColor="#B8860B" />
+          <stop offset="0" stopColor="#FFE7A0" />
+          <stop offset="0.5" stopColor="#FFC94A" />
+          <stop offset="1" stopColor="#FF8A3D" />
         </linearGradient>
       </defs>
-      <path d="M8 1h39v39l-7 7H1V8z" fill="#0D1A4F" stroke={`url(#${gid})`} strokeWidth="2" />
+      <rect x="4" y="4" width="42" height="42" rx="10" fill="#0E0518" />
+      <rect x="1" y="1" width="42" height="42" rx="10" fill="#2A1045" stroke="#0E0518" strokeWidth="2" />
       <text
-        x="24"
-        y="31.5"
+        x="22"
+        y="32"
         textAnchor="middle"
-        fontFamily="Tektur, Saira, sans-serif"
+        fontFamily="Big Shoulders Display, sans-serif"
         fontWeight="900"
-        fontSize="20"
-        letterSpacing="-0.5"
+        fontSize="25"
         fill={`url(#${gid})`}
       >
         RQ

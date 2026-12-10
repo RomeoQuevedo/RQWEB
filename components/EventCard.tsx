@@ -28,7 +28,7 @@ export function EventCard({ event, past = false }: { event: WrestlingEvent; past
         {past ? (
           <span className="muted">Completed</span>
         ) : event.ticketUrl ? (
-          <a className="btn btn--red btn--sm" href={event.ticketUrl} target="_blank" rel="noopener noreferrer">
+          <a className="btn btn--pink btn--sm" href={event.ticketUrl} target="_blank" rel="noopener noreferrer">
             Tickets<span className="visually-hidden"> for {event.title}, {formatLongDate(event.date)} (opens in new tab)</span>
           </a>
         ) : (

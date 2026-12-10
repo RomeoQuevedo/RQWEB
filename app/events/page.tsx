@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EventCard } from "@/components/EventCard";
+import { PageHeader } from "@/components/PageHeader";
 import { SectionTitle } from "@/components/SectionTitle";
 import { getPastEvents, getUpcomingEvents } from "@/lib/events";
 import { site } from "@/lib/site";
@@ -19,12 +20,9 @@ export default function EventsPage() {
 
   return (
     <>
-      <header className="page-header">
-        <div className="container">
-          <h1>Events</h1>
-          <p>Where to see Romeo next. Ticket links go straight to the promotion.</p>
-        </div>
-      </header>
+      <PageHeader title="Events" script="Nos vemos en el ring">
+        <p>Where to see Romeo next. Ticket links go straight to the promotion.</p>
+      </PageHeader>
 
       <section className="section" aria-labelledby="upcoming-title">
         <div className="container">

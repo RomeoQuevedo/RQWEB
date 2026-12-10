@@ -19,7 +19,12 @@ export const productIcons = [
 
 export type ProductIcon = (typeof productIcons)[number];
 
-export const sizeOptions = ["XS", "S", "M", "L", "XL", "XXL", "3XL"] as const;
+/** Background scene for the placeholder art */
+export const productScenes = ["sunset", "night", "beach", "havana"] as const;
+
+export type ProductScene = (typeof productScenes)[number];
+
+export const sizeOptions =["XS", "S", "M", "L", "XL", "XXL", "3XL"] as const;
 
 export type Product = {
   id: string;
@@ -35,8 +40,11 @@ export type Product = {
   sizes?: string[];
   badge?: string;
   featured?: boolean;
-  /** Placeholder art colors + icon, used until a real photo exists */
-  colors: { bg: string; accent: string; icon: ProductIcon };
+  /**
+   * Placeholder art, used until a real photo exists: the item silhouette (`icon`) in `accent`,
+   * with details (like the "RQ" print) in `bg`, over a Miami/Havana `scene`.
+   */
+  colors: { bg: string; accent: string; icon: ProductIcon; scene?: ProductScene };
   /** Path to a real photo in /public/products (e.g. "/products/tee.jpg"). When set, it replaces the placeholder art. */
   image?: string;
 };

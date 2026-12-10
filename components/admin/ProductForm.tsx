@@ -4,7 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { formatPrice } from "@/lib/format";
-import { categories, productIcons, sizeOptions, type Category, type Product, type ProductIcon } from "@/lib/productTypes";
+import {
+  categories,
+  productIcons,
+  productScenes,
+  sizeOptions,
+  type Category,
+  type Product,
+  type ProductIcon,
+  type ProductScene,
+} from "@/lib/productTypes";
 import {
   centsToDollars,
   dollarsToCents,
@@ -30,7 +39,15 @@ type FormState = {
   bg: string;
   accent: string;
   icon: ProductIcon;
+  scene: ProductScene;
   image: string;
+};
+
+const SCENE_LABELS: Record<ProductScene, string> = {
+  sunset: "Miami sunset",
+  night: "Night skyline",
+  beach: "Beach",
+  havana: "La Habana",
 };
 
 const ICON_LABELS: Record<ProductIcon, string> = {
@@ -58,9 +75,10 @@ function toState(p?: Product): FormState {
     sizes: p?.sizes ?? [],
     badge: p?.badge ?? "",
     featured: p?.featured ?? false,
-    bg: p?.colors.bg ?? "#0D1A4F",
-    accent: p?.colors.accent ?? "#F5C518",
+    bg: p?.colors.bg ?? "#1B0B2E",
+    accent: p?.colors.accent ?? "#FFC94A",
     icon: p?.colors.icon ?? "tee",
+    scene: p?.colors.scene ?? "sunset",
     image: p?.image ?? "",
   };
 }
@@ -77,7 +95,7 @@ function toPayload(s: FormState) {
     sizes: s.sizes,
     badge: s.badge,
     featured: s.featured,
-    colors: { bg: s.bg, accent: s.accent, icon: s.icon },
+    colors: { bg: s.bg, accent: s.accent, icon: s.icon, scene: s.scene },
     image: s.image || undefined,
   };
 }
@@ -111,7 +129,7 @@ export function ProductForm({ product }: { product?: Product }) {
     }
     if (name === "slug") setSlugTouched(true);
     set(name as keyof FormState, value as never);
-    clearError((name === "bg" || name === "accent" || name === "icon" ? "colors" : name) as ProductField);
+    clearError((["bg", "accent", "icon", "scene"].includes(name) ? "colors" : name) as ProductField);
   }
 
   function toggleSize(size: string) {
@@ -325,10 +343,10 @@ export function ProductForm({ product }: { product?: Product }) {
           <legend>Photo</legend>
           <p className="admin-hint">
             Square images look best (e.g. 1200×1200). JPG, PNG, WebP or AVIF, up to 5 MB. Without a photo, the store
-            shows the placeholder art below.
+            shows the illustration below.
           </p>
           <div className="btn-row">
-            <label className={`btn btn--gold btn--sm admin-upload ${uploading ? "is-busy" : ""}`}>
+            <label className={`btn btn--teal btn--sm admin-upload ${uploading ? "is-busy" : ""}`}>
               {uploading ? "Uploading…" : state.image ? "Replace photo" : "Upload photo"}
               <input
                 type="file"
@@ -339,7 +357,7 @@ export function ProductForm({ product }: { product?: Product }) {
               />
             </label>
             {state.image && (
-              <button type="button" className="btn btn--outline btn--sm" onClick={() => set("image", "")}>
+              <button type="button" className="btn btn--sand btn--sm" onClick={() => set("image", "")}>
                 Remove photo
               </button>
             )}
@@ -350,7 +368,16 @@ export function ProductForm({ product }: { product?: Product }) {
           {errors.image && <FieldError name="image" message={errors.image} />}
 
           <div className="form__row">
-            <Field label="Placeholder icon" htmlFor="icon" name="colors">
+            <Field label="Illustration scene" htmlFor="scene" name="colors">
+              <select id="scene" name="scene" className="select" value={state.scene} onChange={onText}>
+                {productScenes.map((s) => (
+                  <option key={s} value={s}>
+                    {SCENE_LABELS[s]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Item shape" htmlFor="icon" name="colors">
               <select id="icon" name="icon" className="select" value={state.icon} onChange={onText}>
                 {productIcons.map((i) => (
                   <option key={i} value={i}>
@@ -359,14 +386,16 @@ export function ProductForm({ product }: { product?: Product }) {
                 ))}
               </select>
             </Field>
+          </div>
+          <div className="form__row">
             <div className="admin-colors">
               <label className="admin-color">
-                <input type="color" name="bg" value={state.bg} onChange={onText} />
-                <span>Background</span>
+                <input type="color" name="accent" value={state.accent} onChange={onText} />
+                <span>Item color</span>
               </label>
               <label className="admin-color">
-                <input type="color" name="accent" value={state.accent} onChange={onText} />
-                <span>Accent</span>
+                <input type="color" name="bg" value={state.bg} onChange={onText} />
+                <span>Print color</span>
               </label>
             </div>
           </div>
@@ -383,7 +412,7 @@ export function ProductForm({ product }: { product?: Product }) {
           <ProductArt
             product={{
               name: state.name || "New product",
-              colors: { bg: state.bg, accent: state.accent, icon: state.icon },
+              colors: { bg: state.bg, accent: state.accent, icon: state.icon, scene: state.scene },
               image: state.image || undefined,
             }}
             sizes="320px"
@@ -401,11 +430,11 @@ export function ProductForm({ product }: { product?: Product }) {
         </div>
 
         <div className="admin-actions">
-          <button type="submit" className="btn btn--red btn--block" disabled={saving || uploading}>
+          <button type="submit" className="btn btn--pink btn--block" disabled={saving || uploading}>
             {saving ? "Saving…" : isEdit ? "Save changes" : "Add product"}
           </button>
           <div role="alert">{formError && <p className="notice notice--error">{formError}</p>}</div>
-          <Link href="/admin" className="btn btn--outline btn--block">
+          <Link href="/admin" className="btn btn--sand btn--block">
             Cancel
           </Link>
           {isEdit && (
@@ -432,7 +461,7 @@ function focusFirstError(errors: ProductErrors) {
     ["price", "price"],
     ["compareAtPrice", "compareAtPrice"],
     ["badge", "badge"],
-    ["colors", "icon"],
+    ["colors", "scene"],
   ];
   const first = order.find(([f]) => errors[f]);
   if (first) document.getElementById(first[1])?.focus();

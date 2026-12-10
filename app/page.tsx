@@ -6,6 +6,7 @@ import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
 import { ProductCard } from "@/components/ProductCard";
 import { SectionTitle } from "@/components/SectionTitle";
 import { StatStrip } from "@/components/StatStrip";
+import { SunsetBand } from "@/components/SunsetBand";
 import { getUpcomingEvents } from "@/lib/events";
 import { getFeaturedProducts } from "@/lib/products";
 import { bio } from "@/lib/site";
@@ -27,7 +28,7 @@ export default function HomePage() {
           <SectionTitle
             id="featured-title"
             title="Featured merch"
-            description="Official gear, designed in the colors of the ring."
+            description="Official gear named for the streets between La Habana and Miami."
             action={{ href: "/store", label: "Shop all" }}
           />
           <ul className="grid grid--products grid--products-4" style={{ listStyle: "none", margin: 0, padding: 0 }}>
@@ -40,11 +41,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section section--panel" aria-labelledby="events-title">
+      <SunsetBand text="De La Habana al ring" />
+
+      <section className="section" aria-labelledby="events-title">
         <div className="container">
           <SectionTitle
             id="events-title"
-            title="Upcoming events"
+            title="Next matches"
             description="Catch Romeo live. Dates are added as they're confirmed."
             action={{ href: "/events", label: "All events" }}
           />
@@ -60,16 +63,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="bio-title">
+      <section className="section section--panel" aria-labelledby="bio-title">
         <div className="container split">
           <PhotoPlaceholder />
           <div className="bio-teaser__text">
-            <SectionTitle id="bio-title" title="From La Habana to the world" />
-            <p className="bio-teaser__quote" lang="es">
+            <SectionTitle id="bio-title" title="From La Habana to Miami" />
+            <p className="bio-teaser__quote script neon-pink" lang="es">
               {bio.teaserQuote}
             </p>
             <p className="prose">{bio.teaser}</p>
-            <Link href="/about" className="btn btn--outline">
+            <Link href="/about" className="btn btn--sand">
               Read the story
             </Link>
           </div>

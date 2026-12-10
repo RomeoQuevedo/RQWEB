@@ -4,6 +4,14 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { products } from "@/lib/products";
 import { site } from "@/lib/site";
+// Self-hosted fonts (no Google Fonts request)
+import "@fontsource/barlow/400";
+import "@fontsource/barlow/500";
+import "@fontsource/barlow/600";
+import "@fontsource/barlow/700";
+import "@fontsource/big-shoulders-display/800";
+import "@fontsource/big-shoulders-display/900";
+import "@fontsource/yellowtail/400";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +22,7 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
-  keywords: ["Romeo Quevedo", "professional wrestler", "lucha libre", "Cuba", "La Habana", "wrestling merch"],
+  keywords: ["Romeo Quevedo", "professional wrestler", "lucha libre", "Cuba", "La Habana", "Miami", "wrestling merch"],
   openGraph: {
     type: "website",
     siteName: site.name,
@@ -33,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060B26",
+  themeColor: "#1B0B2E",
   colorScheme: "dark",
 };
 

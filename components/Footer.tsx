@@ -7,7 +7,7 @@ export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="footer">
-      <div className="footer__ropes" aria-hidden="true">
+      <div className="footer__stripes" aria-hidden="true">
         <span />
         <span />
         <span />
@@ -19,7 +19,7 @@ export function Footer() {
               <Monogram className="monogram" />
             </Link>
             <p>
-              {site.name} · <span className="accent">{site.hometown}</span>
+              {site.name} · {site.hometown}
               <br />
               Professional wrestler. Official site and store.
             </p>
@@ -60,7 +60,9 @@ export function Footer() {
           <p>
             © {year} {site.name}. All rights reserved.
           </p>
-          <p>Hecho con orgullo cubano.</p>
+          <p className="script neon-pink" lang="es">
+            De La Habana a Miami
+          </p>
         </div>
       </div>
     </footer>

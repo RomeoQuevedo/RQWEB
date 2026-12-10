@@ -1,46 +1,40 @@
 import { useId } from "react";
+import { DEEP, DUSK, GOLD, INK, ORANGE, PINK, Palm, SAND, StripedSun, svgId } from "./art/primitives";
 
 /**
- * Branded portrait placeholder. Swap for next/image once a real photo exists, e.g.
+ * Illustrated portrait placeholder. Swap for next/image once a real photo exists, e.g.
  * <Image src="/romeo-portrait.jpg" alt="Romeo Quevedo" fill sizes="(min-width: 900px) 40vw, 100vw" />
  */
 export function PhotoPlaceholder({ label = "Portrait of Romeo Quevedo (placeholder)" }: { label?: string }) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const id = `pp-${svgId(useId())}`;
   return (
     <div className="photo-frame">
       <svg viewBox="0 0 400 500" role="img" aria-label={label} preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id={`pp-bg-${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#1A3FD6" />
-            <stop offset="1" stopColor="#060B26" />
-          </linearGradient>
-          <linearGradient id={`pp-gold-${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#FFE27A" />
-            <stop offset="0.5" stopColor="#F5C518" />
-            <stop offset="1" stopColor="#B8860B" />
+          <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={DUSK} />
+            <stop offset="0.4" stopColor={DEEP} />
+            <stop offset="0.75" stopColor={PINK} />
+            <stop offset="1" stopColor={ORANGE} />
           </linearGradient>
         </defs>
-        <rect width="400" height="500" fill={`url(#pp-bg-${id})`} />
-        <ellipse cx="200" cy="40" rx="260" ry="200" fill="#FFFFFF" opacity="0.07" />
-        <circle cx="200" cy="180" r="62" fill="#0D1A4F" />
-        <path d="M70 500 Q80 290 200 280 Q320 290 330 500 Z" fill="#0D1A4F" />
-        <g strokeWidth="7">
-          <line x1="0" y1="392" x2="400" y2="372" stroke="#FF2800" />
-          <line x1="0" y1="420" x2="400" y2="400" stroke="#F5C518" />
-          <line x1="0" y1="448" x2="400" y2="428" stroke="#1A3FD6" />
+        <rect width="400" height="500" fill={`url(#${id}-sky)`} />
+        <StripedSun id={id} cx={200} cy={300} r={130} />
+        <rect y="380" width="400" height="120" fill={DUSK} />
+        <rect y="378" width="400" height="3" fill={PINK} />
+        <Palm x={60} y={520} scale={0.6} flip color={INK} />
+        <Palm x={340} y={520} scale={0.6} color={INK} />
+        {/* wrestler silhouette, arms raised */}
+        <g fill={INK}>
+          <circle cx="200" cy="232" r="30" />
+          <path d="M140 500 L148 330 Q152 290 200 286 Q248 290 252 330 L260 500 Z" />
+          <path d="M152 300 L96 200 L118 188 L172 284 Z" />
+          <path d="M248 300 L304 200 L282 188 L228 284 Z" />
         </g>
-        <text
-          x="200"
-          y="200"
-          textAnchor="middle"
-          fontFamily="Tektur, Saira, sans-serif"
-          fontWeight="900"
-          fontSize="54"
-          fill={`url(#pp-gold-${id})`}
-        >
+        <text x="200" y="470" textAnchor="middle" fontFamily="Big Shoulders Display, sans-serif" fontWeight="900" fontSize="56" fill={GOLD} stroke={INK} strokeWidth="2">
           RQ
         </text>
-        <text x="200" y="486" textAnchor="middle" fontFamily="Saira, sans-serif" fontSize="16" fill="#AAB4DA">
+        <text x="200" y="492" textAnchor="middle" fontFamily="Barlow, sans-serif" fontSize="13" fill={SAND}>
           Photo coming soon
         </text>
       </svg>

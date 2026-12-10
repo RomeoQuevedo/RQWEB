@@ -10,6 +10,22 @@ Built with **Next.js 15 (App Router)**, **React 19** and **TypeScript**. No UI k
 
 ---
 
+## Design: "Miami x Havana"
+
+A sunset-neon look built around the two cities. All artwork is original, hand-drawn SVG; no game logos,
+fonts, characters or trademarks are used.
+
+- **Palette** (tokens at the top of `app/globals.css`): dusk violet `#1B0B2E` background, `#2A1045` panels,
+  hot pink `#FF2E88` primary actions, orange `#FF8A3D` / gold `#FFC94A` for prices and stats, ocean teal
+  `#19D3C5` for secondary actions and the focus ring, sand `#FFF1E0` text. Bright fills (pink, teal, gold,
+  sand) always carry dark text so they meet 4.5:1 contrast.
+- **Fonts** are self-hosted with `@fontsource` (no Google Fonts request): Big Shoulders Display for titles,
+  Yellowtail for neon script accents, Barlow for body text.
+- **Art** lives in `components/art/`: `HeroArt.tsx` (Miami sunset, La Habana street, Miami ring panels),
+  `Decor.tsx` (page-header palms and sun) and `primitives.tsx` (palm, striped sun, skyline, classic car…).
+- **Motion**: only the home hero animates (panels wipe in, the sun rises), CSS only, and it is turned off
+  for visitors who prefer reduced motion.
+
 ## Quick start
 
 Requires Node.js 18.18+ (20 LTS or newer recommended).
@@ -56,7 +72,8 @@ app/
   api/newsletter/route.ts  Newsletter endpoint (logs; TODO: mailing list provider)
   sitemap.ts, robots.ts, opengraph-image.tsx, icon.svg
   globals.css              Design tokens + all styles
-components/                Navbar, Footer, Hero, ProductCard, ProductArt, AddToCart, CartProvider, …
+components/                Navbar, Footer, Hero, PageHeader, SunsetBand, ProductCard, ProductArt, CartProvider, …
+  art/                     Original SVG illustrations (hero panels, palms, sun, skyline)
 lib/
   site.ts                  Name, nickname, bio, stats, ring stats, timeline, championships, socials
   products.ts              Reads the catalog from data/products.json (source of truth for prices)
@@ -84,7 +101,9 @@ All editable content lives in `lib/`:
 
 The store has an admin panel for adding, editing and deleting products and uploading photos.
 
-1. Run `npm run dev` and open **http://localhost:3000/admin** (or click **Manage products** on the store page).
+1. Run `npm run dev`, open the **About** page (http://localhost:3000/about) and press **Ctrl + Alt + A**.
+   That unlocks the admin and opens it. There's no visible link anywhere on the site, and going to `/admin`
+   directly shows "page not found" until you've used the shortcut.
 2. **Add product**, or **Edit** / **Delete** any existing one. The form shows a live preview of the store card.
 3. Changes are saved to `data/products.json`, and uploaded photos to `public/products/`.
 4. To publish, commit and push those files. Vercel rebuilds the live site automatically:
@@ -97,6 +116,8 @@ The store has an admin panel for adding, editing and deleting products and uploa
 
 How it's protected:
 
+- The shortcut keeps the admin hidden; use **Exit admin** (top right of the admin) to lock it again. It also locks
+  when you close the browser or restart `npm run dev`. Hiding it is not the real protection, the points below are.
 - The admin panel **only exists while running `npm run dev` on your computer.** On the live site `/admin` and
   `/api/admin/*` return 404, so nobody else can reach it.
 - `npm run dev` only listens on `127.0.0.1`, so other devices on your network can't open it either.
@@ -111,7 +132,9 @@ Notes:
 - Changing a product's URL (slug) changes its link, so old links to it will stop working.
 - You can also edit `data/products.json` by hand; the fields are defined in `lib/productTypes.ts`.
 
-`ProductArt` automatically switches from the SVG placeholder to an optimized `next/image` when `image` is set.
+Until a product has a photo, `ProductArt` draws an illustrated tile: the item shape over a Miami sunset,
+night skyline, beach or La Habana scene, picked with **Illustration scene** in the admin form.
+It switches to an optimized `next/image` automatically once `image` is set.
 The portrait placeholder on the Home/About pages is `components/PhotoPlaceholder.tsx` — replace it with
 `next/image` the same way once a real photo is available.
 

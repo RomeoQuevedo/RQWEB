@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CartView } from "@/components/CartView";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata: Metadata = {
   title: "Cart",
@@ -9,11 +10,7 @@ export const metadata: Metadata = {
 export default function CartPage() {
   return (
     <>
-      <header className="page-header">
-        <div className="container">
-          <h1>Your cart</h1>
-        </div>
-      </header>
+      <PageHeader title="Your cart" script="Tu carrito" />
       <section className="section">
         <div className="container">
           <CartView />

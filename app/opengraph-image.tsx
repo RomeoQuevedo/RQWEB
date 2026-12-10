@@ -5,9 +5,17 @@ export const alt = `${site.name} — Official Site & Store`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Default social share image. Replace with a real photo by adding app/opengraph-image.jpg instead.
+// Default social share image: sunset poster with the name. Replace with a real photo by adding app/opengraph-image.jpg.
 export default function OpengraphImage() {
-  const rope = (color: string) => ({ height: 14, width: "100%", background: color, display: "flex" });
+  const stripe = (top: number, h: number) => ({
+    position: "absolute" as const,
+    left: 0,
+    right: 0,
+    top,
+    height: h,
+    background: "#6A2C91",
+    display: "flex",
+  });
   return new ImageResponse(
     (
       <div
@@ -15,29 +23,49 @@ export default function OpengraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          background: "radial-gradient(circle at 20% 0%, #1A3FD6 0%, #060B26 60%)",
-          color: "#F4F6FF",
+          position: "relative",
+          background: "linear-gradient(180deg, #1B0B2E 0%, #6A2C91 35%, #FF2E88 70%, #FF8A3D 100%)",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", padding: "0 80px 28px", fontSize: 28, letterSpacing: 6, color: "#AAB4DA" }}>
-          LA HABANA, CUBA
-        </div>
-        <div style={rope("#FF2800")} />
-        <div style={{ display: "flex", padding: "8px 80px", fontSize: 132, fontWeight: 900, lineHeight: 1 }}>
-          ROMEO
-        </div>
-        <div style={rope("#F5C518")} />
+        {/* striped sun */}
         <div
-          style={{ display: "flex", padding: "8px 80px", fontSize: 132, fontWeight: 900, lineHeight: 1, color: "#F5C518" }}
+          style={{
+            position: "absolute",
+            right: 120,
+            top: 150,
+            width: 380,
+            height: 380,
+            borderRadius: 190,
+            background: "linear-gradient(180deg, #FFE7A0, #FFC94A 45%, #FF8A3D 80%, #FF2E88)",
+            display: "flex",
+            overflow: "hidden",
+          }}
         >
-          QUEVEDO
+          <div style={stripe(230, 10)} />
+          <div style={stripe(270, 16)} />
+          <div style={stripe(315, 22)} />
         </div>
-        <div style={rope("#1A3FD6")} />
-        <div style={{ display: "flex", padding: "28px 80px 0", fontSize: 30, color: "#AAB4DA" }}>
-          Official site &amp; store
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 110, background: "#1B0B2E", display: "flex" }} />
+        <div
+          style={{
+            position: "absolute",
+            left: 80,
+            top: 120,
+            display: "flex",
+            flexDirection: "column",
+            color: "#FFC94A",
+            fontSize: 150,
+            fontWeight: 900,
+            lineHeight: 0.9,
+            textShadow: "8px 8px 0 #1B0B2E",
+          }}
+        >
+          <span>ROMEO</span>
+          <span>QUEVEDO</span>
+        </div>
+        <div style={{ position: "absolute", left: 84, bottom: 36, display: "flex", fontSize: 36, color: "#FFF1E0", fontWeight: 700 }}>
+          De La Habana a Miami · Official site &amp; store
         </div>
       </div>
     ),

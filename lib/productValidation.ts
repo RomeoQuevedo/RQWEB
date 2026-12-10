@@ -1,6 +1,15 @@
 // Shared product validation, used by the admin form (instant feedback) and the admin API (authoritative).
 
-import { categories, productIcons, sizeOptions, type Category, type Product, type ProductIcon } from "./productTypes";
+import {
+  categories,
+  productIcons,
+  productScenes,
+  sizeOptions,
+  type Category,
+  type Product,
+  type ProductIcon,
+  type ProductScene,
+} from "./productTypes";
 
 export type ProductInput = Omit<Product, "id">;
 export type ProductField =
@@ -110,8 +119,9 @@ export function validateProductInput(
   const bg = str(colorsIn.bg);
   const accent = str(colorsIn.accent);
   const icon = str(colorsIn.icon) as ProductIcon;
-  if (!HEX_RE.test(bg) || !HEX_RE.test(accent) || !productIcons.includes(icon)) {
-    errors.colors = "Pick two colors and an icon for the placeholder art.";
+  const scene = (str(colorsIn.scene) || "sunset") as ProductScene;
+  if (!HEX_RE.test(bg) || !HEX_RE.test(accent) || !productIcons.includes(icon) || !productScenes.includes(scene)) {
+    errors.colors = "Pick a scene, an item shape and two colors for the illustration.";
   }
 
   const image = str(input.image);
@@ -131,7 +141,7 @@ export function validateProductInput(
     ...(sizes.length ? { sizes: [...sizes] } : {}),
     ...(badge ? { badge } : {}),
     ...(input.featured === true ? { featured: true } : {}),
-    colors: { bg: bg.toUpperCase(), accent: accent.toUpperCase(), icon },
+    colors: { bg: bg.toUpperCase(), accent: accent.toUpperCase(), icon, scene },
     ...(image ? { image } : {}),
   };
   return { ok: true, product };

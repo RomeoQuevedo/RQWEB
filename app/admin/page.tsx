@@ -22,7 +22,7 @@ export default async function AdminProductsPage({
               computer — commit and push to publish them to the live site.
             </p>
           </div>
-          <Link href="/admin/products/new" className="btn btn--red">
+          <Link href="/admin/products/new" className="btn btn--pink">
             Add product
           </Link>
         </div>
@@ -35,7 +35,7 @@ export default async function AdminProductsPage({
         {products.length === 0 ? (
           <div className="empty-state">
             <p className="muted">No products yet.</p>
-            <Link href="/admin/products/new" className="btn btn--outline">
+            <Link href="/admin/products/new" className="btn btn--sand">
               Add your first product
             </Link>
           </div>
@@ -61,7 +61,7 @@ export default async function AdminProductsPage({
                 </div>
                 <span className="price admin-row__price">{formatPrice(p.price)}</span>
                 <div className="admin-row__actions">
-                  <Link href={`/admin/products/${p.id}`} className="btn btn--outline btn--sm">
+                  <Link href={`/admin/products/${p.id}`} className="btn btn--sand btn--sm">
                     Edit<span className="visually-hidden"> {p.name}</span>
                   </Link>
                   <DeleteProductButton id={p.id} name={p.name} />

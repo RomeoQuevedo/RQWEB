@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminShortcut } from "@/components/admin/AdminShortcut";
+import { PageHeader } from "@/components/PageHeader";
 import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
 import { SectionTitle } from "@/components/SectionTitle";
 import { bio, championships, ringStats, site, timeline } from "@/lib/site";
@@ -14,14 +16,11 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <header className="page-header">
-        <div className="container">
-          <h1>About Romeo</h1>
-          <p>
-            Professional wrestler from <span className="accent">{site.hometown}</span>.
-          </p>
-        </div>
-      </header>
+      {/* Hidden admin entrance (Ctrl+Alt+A). Only included by `npm run dev`, never in the deployed site. */}
+      {process.env.NODE_ENV === "development" && <AdminShortcut />}
+      <PageHeader title="About Romeo" script="De La Habana al ring">
+        <p>Professional wrestler from {site.hometown}.</p>
+      </PageHeader>
 
       <section className="section" aria-labelledby="bio-title">
         <div className="container split">
@@ -85,9 +84,11 @@ export default function AboutPage() {
 
       <section className="section">
         <div className="container center-page" style={{ paddingBlock: 0 }}>
-          <h2 style={{ fontSize: "clamp(1.75rem, 4vw, 2.5rem)" }}>Book Romeo for your event</h2>
+          <h2 style={{ fontSize: "clamp(2.5rem, 6vw, 3.75rem)", textTransform: "uppercase", textShadow: "4px 4px 0 var(--ink)" }}>
+            Book Romeo for your event
+          </h2>
           <p>Promoters, press and sponsors — get in touch through the bookings form.</p>
-          <Link href="/contact" className="btn btn--red">
+          <Link href="/contact" className="btn btn--pink">
             Bookings &amp; press
           </Link>
         </div>

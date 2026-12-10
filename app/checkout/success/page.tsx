@@ -11,7 +11,7 @@ export default function CheckoutSuccessPage() {
   return (
     <div className="container center-page">
       <ClearCart />
-      <span className="accent" lang="es">
+      <span className="script neon-pink" lang="es">
         ¡Gracias!
       </span>
       <h1>Order confirmed</h1>
@@ -20,10 +20,10 @@ export default function CheckoutSuccessPage() {
         as your order ships.
       </p>
       <div className="btn-row">
-        <Link href="/store" className="btn btn--red">
+        <Link href="/store" className="btn btn--pink">
           Keep shopping
         </Link>
-        <Link href="/events" className="btn btn--outline">
+        <Link href="/events" className="btn btn--sand">
           See upcoming events
         </Link>
       </div>

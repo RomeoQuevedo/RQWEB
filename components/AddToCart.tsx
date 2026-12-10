@@ -78,10 +78,10 @@ export function AddToCart({ product }: { product: Pick<Product, "slug" | "name" 
       </div>
 
       <div className="add-to-cart__row">
-        <button type="submit" className="btn btn--red">
+        <button type="submit" className="btn btn--pink">
           Add to Cart
         </button>
-        <Link href="/cart" className="btn btn--outline">
+        <Link href="/cart" className="btn btn--sand">
           View cart
         </Link>
       </div>

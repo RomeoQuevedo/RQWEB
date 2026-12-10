@@ -8,9 +8,10 @@ export const site = {
   // TODO: replace with Romeo's real ring nickname
   nickname: "“El Campeón”",
   hometown: "La Habana, Cuba",
-  tagline: "Professional wrestler from La Habana, Cuba",
+  // Brand line shown in neon script on the hero
+  tagline: "De La Habana a Miami",
   description:
-    "Official website and merch store of Romeo Quevedo, professional wrestler from La Habana, Cuba. Events, bookings and official merchandise.",
+    "Official website and merch store of Romeo Quevedo, professional wrestler from La Habana, Cuba. De La Habana a Miami: events, bookings and official merchandise.",
   // TODO: replace with a short, real intro line
   heroLede:
     "Placeholder intro — one or two lines on who Romeo is in the ring and what fans can expect. Edit in lib/site.ts.",
@@ -40,7 +41,7 @@ export const socials: { platform: SocialPlatform; label: string; url: string }[]
 
 // TODO: replace with real numbers — "00" values are obvious placeholders
 export const stats = [
-  { value: "00", label: "Wins" },
+  { value: "00", label: "Victorias" },
   { value: "00", label: "Titles" },
   { value: "00", label: "Years active" },
   { value: "00", label: "Countries" },
