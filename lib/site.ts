@@ -5,16 +5,15 @@ export const site = {
   name: "Romeo Quevedo",
   firstName: "Romeo",
   lastName: "Quevedo",
-  // TODO: replace with Romeo's real ring nickname
-  nickname: "“El Campeón”",
+  nickname: "“El Cubano”",
   hometown: "La Habana, Cuba",
   // Brand line shown in neon script on the hero
   tagline: "De La Habana a Miami",
   description:
     "Official website and merch store of Romeo Quevedo, professional wrestler from La Habana, Cuba. De La Habana a Miami: events, bookings and official merchandise.",
-  // TODO: replace with a short, real intro line
+  // Short intro under the name on the home hero
   heroLede:
-    "Placeholder intro — one or two lines on who Romeo is in the ring and what fans can expect. Edit in lib/site.ts.",
+    "6'1\", 280 lbs of explosive energy from the island of Cuba, with championships across the US and Puerto Rico.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   // Bookings / press inbox, shown on the Contact page
   contactEmail: "elcubanorq@gmail.com",
@@ -53,22 +52,27 @@ export const stats = [
   { value: "00", label: "Countries" },
 ];
 
-// TODO: replace with Romeo's real biography
+// Romeo's biography (About page) and the short version on the home page
 export const bio = {
   teaserQuote: "“De La Habana para el mundo.”",
   teaser:
-    "Placeholder bio teaser — two or three sentences about where Romeo comes from, how he started wrestling and what drives him. Replace in lib/site.ts.",
-  paragraphs: [
-    "Placeholder biography, paragraph one. Tell the origin story: growing up in La Habana, the first time he stepped into a ring, the people who trained him.",
-    "Placeholder biography, paragraph two. Cover the road from local shows to touring — promotions, countries, rivalries and the moments that defined his style.",
-    "Placeholder biography, paragraph three. Close with what he stands for today, what fans can expect next, and what representing Cuba means to him.",
+    "From the mean streets of Cuba, Romeo Quevedo knew he wanted to wrestle, and to be the BAD GUY, for as long as he can remember. Today El Cubano brings the energy, the presence and the legitimacy that have earned him championships across the US and Puerto Rico.",
+  sections: [
+    {
+      title: "Meet Romeo Quevedo",
+      text: "From the mean streets of the island of Cuba, standing at 6'1\", Romeo Quevedo discovered his passion for WRESTLING, and for becoming the BAD GUY, as far back as he can remember. What started as a passion became a REALITY, evolving into a legendary career that has captivated millions worldwide.",
+    },
+    {
+      title: "El Cubano",
+      text: "Known for his explosive energy, technical precision and unwavering determination, El Cubano weighs in at 280 lbs yet performs like athletes HALF his size, moving like cheat codes have been enabled. This man brings the ENERGY, the presence and the legitimacy that have earned him championships across multiple promotions in the US and Puerto Rico.",
+    },
   ],
 };
 
-// TODO: replace with real ring stats
+// Ring stats (TODO: fill in the remaining TBD values)
 export const ringStats = [
-  { label: "Height", value: "TBD" },
-  { label: "Weight", value: "TBD" },
+  { label: "Height", value: "6'1\"" },
+  { label: "Weight", value: "280 lbs" },
   { label: "Hometown", value: "La Habana, Cuba" },
   { label: "Finisher", value: "Finisher name TBD" },
   { label: "Signature moves", value: "Move one · Move two · Move three" },

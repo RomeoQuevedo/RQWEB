@@ -19,19 +19,27 @@ export default function AboutPage() {
       {/* Hidden admin entrance (Ctrl+Alt+A). Only included by `npm run dev`, never in the deployed site. */}
       {process.env.NODE_ENV === "development" && <AdminShortcut />}
       <PageHeader title="About Romeo" script="De La Habana al ring">
-        <p>Professional wrestler from {site.hometown}.</p>
+        <p>
+          {site.nickname} · Professional wrestler from {site.hometown}.
+        </p>
       </PageHeader>
 
       <section className="section" aria-labelledby="bio-title">
         <div className="container split">
           <Portrait photo="studio" priority />
           <div>
-            <SectionTitle id="bio-title" title="Biography" />
+            <SectionTitle id="bio-title" title={bio.sections[0].title} />
             <div className="prose">
-              {bio.paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
+              <p>{bio.sections[0].text}</p>
             </div>
+            {bio.sections.slice(1).map((s) => (
+              <div key={s.title} className="bio-section">
+                <h3 className="bio-section__title">{s.title}</h3>
+                <div className="prose">
+                  <p>{s.text}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
