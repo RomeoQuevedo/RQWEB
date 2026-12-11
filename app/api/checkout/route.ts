@@ -1,24 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
 import Stripe from "stripe";
-import { getProduct } from "@/lib/products";
-
-const MAX_QTY = 10;
-const MAX_LINES = 50;
-
-type IncomingItem = { slug?: unknown; size?: unknown; qty?: unknown };
+import { eventLabel, priceCart } from "@/lib/server/cart";
+import { SHIPPING_COUNTRIES } from "@/lib/shop";
 
 /**
- * Creates a Stripe Checkout Session from the cart.
- * Only slugs, sizes and quantities are accepted from the client — prices always come from lib/products.ts.
+ * Creates a Stripe Checkout Session (card, Apple Pay, Google Pay…) from the cart.
+ * Prices and shipping are recalculated on the server; the browser only sends slugs, sizes, quantities
+ * and the shipping/pickup choice.
  */
 export async function POST(req: NextRequest) {
   const secretKey = process.env.STRIPE_SECRET_KEY;
   if (!secretKey) {
     return NextResponse.json(
-      {
-        error:
-          "Checkout isn't enabled yet. Set STRIPE_SECRET_KEY in your environment (see README) to accept payments.",
-      },
+      { error: "Card payments aren't set up yet. Please try again soon." },
       { status: 501 },
     );
   }
@@ -30,44 +24,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const rawItems = (body as { items?: unknown })?.items;
-  if (!Array.isArray(rawItems) || rawItems.length === 0 || rawItems.length > MAX_LINES) {
-    return NextResponse.json({ error: "Your cart is empty." }, { status: 400 });
-  }
+  const priced = priceCart(body);
+  if (!priced.ok) return NextResponse.json({ error: priced.error }, { status: 400 });
+  const { lines, shipping, fulfillment, pickupEvent } = priced.cart;
 
-  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
-  for (const raw of rawItems as IncomingItem[]) {
-    const product = typeof raw?.slug === "string" ? getProduct(raw.slug) : undefined;
-    if (!product) {
-      return NextResponse.json({ error: "One of the items in your cart is no longer available." }, { status: 400 });
-    }
-
-    const qty = raw.qty;
-    if (typeof qty !== "number" || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) {
-      return NextResponse.json({ error: `Invalid quantity for ${product.name}.` }, { status: 400 });
-    }
-
-    let size: string | undefined;
-    if (product.sizes) {
-      if (typeof raw.size !== "string" || !product.sizes.includes(raw.size)) {
-        return NextResponse.json({ error: `Choose a valid size for ${product.name}.` }, { status: 400 });
-      }
-      size = raw.size;
-    }
-
-    lineItems.push({
-      quantity: qty,
-      price_data: {
-        currency: "usd",
-        unit_amount: product.price,
-        product_data: {
-          name: size ? `${product.name} — Size ${size}` : product.name,
-          description: product.description.slice(0, 500),
-          metadata: { product_id: product.id, slug: product.slug, ...(size ? { size } : {}) },
-        },
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = lines.map((l) => ({
+    quantity: l.qty,
+    price_data: {
+      currency: "usd",
+      unit_amount: l.product.price,
+      product_data: {
+        name: l.size ? `${l.product.name} — Size ${l.size}` : l.product.name,
+        description: l.product.description.slice(0, 500),
+        metadata: { product_id: l.product.id, slug: l.product.slug, ...(l.size ? { size: l.size } : {}) },
       },
-    });
-  }
+    },
+  }));
+
+  const shippingName =
+    fulfillment === "pickup" && pickupEvent
+      ? `Free pickup: ${eventLabel(pickupEvent)}`.slice(0, 100)
+      : shipping === 0
+        ? "Free shipping"
+        : "Standard shipping";
 
   const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || req.nextUrl.origin;
   const stripe = new Stripe(secretKey);
@@ -78,10 +57,25 @@ export async function POST(req: NextRequest) {
       line_items: lineItems,
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/cart`,
-      // TODO: adjust shipping countries and add shipping_options / automatic_tax as needed
-      shipping_address_collection: { allowed_countries: ["US", "CA", "MX", "PR", "ES"] },
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: "fixed_amount",
+            display_name: shippingName,
+            fixed_amount: { amount: shipping, currency: "usd" },
+          },
+        },
+      ],
+      ...(fulfillment === "ship"
+        ? { shipping_address_collection: { allowed_countries: [...SHIPPING_COUNTRIES] } }
+        : {}),
+      phone_number_collection: { enabled: true },
       billing_address_collection: "auto",
       allow_promotion_codes: true,
+      metadata: {
+        fulfillment,
+        ...(pickupEvent ? { pickup_event: eventLabel(pickupEvent).slice(0, 500) } : {}),
+      },
     });
 
     if (!session.url) throw new Error("Stripe did not return a checkout URL");

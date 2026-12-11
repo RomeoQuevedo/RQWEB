@@ -7,7 +7,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function CheckoutSuccessPage() {
+export default async function CheckoutSuccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ method?: string; ref?: string }>;
+}) {
+  const { method, ref } = await searchParams;
+  const athReference = method === "athmovil" && ref ? ref.replace(/[^\w-]/g, "").slice(0, 40) : null;
   return (
     <div className="container center-page">
       <ClearCart />
@@ -16,9 +22,14 @@ export default function CheckoutSuccessPage() {
       </span>
       <h1>Order confirmed</h1>
       <p>
-        Thanks for supporting Romeo. A receipt is on its way to your email, and we&apos;ll send tracking details as soon
-        as your order ships.
+        Thanks for supporting Romeo. A receipt is on its way to your email. We&apos;ll send tracking details when your
+        order ships, or bring the receipt to the event if you chose pickup.
       </p>
+      {athReference && (
+        <p className="muted">
+          ATH Móvil reference: <strong>{athReference}</strong>
+        </p>
+      )}
       <div className="btn-row">
         <Link href="/store" className="btn btn--pink">
           Keep shopping

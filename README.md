@@ -50,7 +50,11 @@ Other scripts:
 | Variable               | Required          | Description                                                                                                  |
 | ---------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
 | `NEXT_PUBLIC_SITE_URL` | Yes in production | Public URL, e.g. `https://romeoquevedo.com`. Used for canonical URLs, Open Graph, sitemap and Stripe redirects. |
-| `STRIPE_SECRET_KEY`    | For payments      | Stripe secret key (`sk_test_…` while testing, `sk_live_…` in production). Without it, `/api/checkout` returns **501** and the cart shows a friendly "checkout not enabled" message. |
+| `STRIPE_SECRET_KEY`    | For card payments | Stripe secret key (`sk_test_…` while testing, `sk_live_…` in production). Without it, card checkout shows a "not set up yet" message. |
+| `ATHM_PUBLIC_TOKEN`    | For ATH Móvil     | Public token from the ATH Business app → Settings. |
+| `ATHM_PRIVATE_TOKEN`   | For ATH Móvil     | Private token from the same screen. Keep it secret (server only). |
+| `ORDER_EMAIL_USER`     | For ATH Móvil     | Gmail address that sends ATH Móvil order emails (e.g. `elcubanorq@gmail.com`). |
+| `ORDER_EMAIL_APP_PASSWORD` | For ATH Móvil | A Google **app password** for that Gmail (Google Account → Security → 2-Step Verification → App passwords). Not the normal password. |
 
 Never commit `.env.local` — it's already in `.gitignore`.
 
@@ -139,17 +143,42 @@ and the About page uses `public/images/romeo-portrait.jpg`. The frame takes each
 so a replacement can be any size. The hero's La Habana and Miami panels use `public/images/romeo-habana.jpg` and
 `romeo-miami.jpg`.
 
-## Payments (Stripe)
+## Payments
 
-1. Create a Stripe account and copy your **test** secret key from the Stripe Dashboard → Developers → API keys.
+Shipping rules live in `lib/shop.ts` and apply to both payment methods:
+
+- **$5.00** flat shipping per order (`SHIPPING_FEE_CENTS`), US and Puerto Rico only (`SHIPPING_COUNTRIES`)
+- **Free shipping** on orders of **$75.00** or more (`FREE_SHIPPING_MIN_CENTS`)
+- **Free pickup** at any upcoming event in `lib/events.ts` (the buyer picks the event in the cart)
+
+The server always re-prices the cart from the catalog; the browser never sets prices or shipping.
+
+### Cards, Apple Pay, Google Pay (Stripe)
+
+1. Create a Stripe account and copy the **test** secret key (Dashboard → Developers → API keys).
 2. Put it in `.env.local` as `STRIPE_SECRET_KEY=sk_test_…` and restart `npm run dev`.
-3. Add items to the cart and click **Checkout**. Use Stripe's test card `4242 4242 4242 4242`, any future
+3. In the cart click **Pay with card** and use Stripe's test card `4242 4242 4242 4242`, any future
    expiry and any CVC.
-4. After payment Stripe redirects to `/checkout/success`, which empties the cart.
+4. Stripe collects the address (when shipping) and phone, emails the receipt, and redirects to
+   `/checkout/success`. Orders and shipping addresses are in the Stripe Dashboard → Payments.
 
-Shipping countries are set in `app/api/checkout/route.ts` (`allowed_countries`). To charge shipping or tax, add
-`shipping_options` or `automatic_tax` there. For order fulfillment, set up a Stripe webhook for
-`checkout.session.completed` (not included).
+Switch to the `sk_live_…` key on Hostinger when you're ready to sell.
+
+### ATH Móvil
+
+Uses the [ATH Móvil Payment Button API](https://github.com/evertec/ATHM-Payment-Button-API) (ATH Business).
+
+1. **Pay with ATH Móvil** in the cart opens `/checkout/athmovil`, where the buyer enters name, email,
+   their ATH Móvil phone number and (when shipping) their address.
+2. The site asks ATH Móvil to send a payment request to that phone. The buyer approves it in the
+   ATH Móvil app within 10 minutes while the page waits.
+3. Once approved, the site completes the payment and emails the order (items, buyer, address or pickup
+   event) to `site.contactEmail`, with a copy to the buyer. Payments also appear in the ATH Business app.
+
+Setup: put `ATHM_PUBLIC_TOKEN`, `ATHM_PRIVATE_TOKEN`, `ORDER_EMAIL_USER` and `ORDER_EMAIL_APP_PASSWORD`
+in the environment. ATH Móvil has **no test mode**: test with a real $1–$5 order paid from a different
+ATH Móvil account, then refund it from the ATH Business app. Amounts must be $1.00–$1,500.00.
+If email isn't set up, orders are written to the server log instead.
 
 ## Deploying to Hostinger (Business plan, Node.js app)
 
@@ -164,8 +193,9 @@ Every push to `main` rebuilds and redeploys it.
    - Start command: `npm start`
 3. Environment variables:
    - `NEXT_PUBLIC_SITE_URL` = `https://your-domain.com` (no trailing slash)
-   - `STRIPE_SECRET_KEY` = your Stripe secret key (leave empty until the store is ready; checkout
-     then shows a "not set up yet" message)
+   - `STRIPE_SECRET_KEY` = your Stripe secret key
+   - `ATHM_PUBLIC_TOKEN`, `ATHM_PRIVATE_TOKEN`, `ORDER_EMAIL_USER`, `ORDER_EMAIL_APP_PASSWORD` for ATH Móvil
+   - Leave any of them empty until ready; that payment option then shows a "not set up yet" message
 4. Choose your Hostinger domain for the app and deploy. hPanel points the domain and issues the free
    SSL certificate.
 
@@ -180,5 +210,5 @@ the About page). Save your changes, then commit and push to `main`; Hostinger re
 - [ ] Real social profile URLs and bookings email in `lib/site.ts`
 - [ ] Product photos and real prices (via the admin panel)
 - [ ] Wire `/api/contact` to an email provider
-- [ ] Live Stripe key, shipping options and a fulfillment webhook
+- [ ] Live Stripe key; ATH Móvil tokens and Gmail app password (see Payments)
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the production domain

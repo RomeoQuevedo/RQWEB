@@ -4,12 +4,19 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatPrice } from "@/lib/format";
 import { lineKey, useCart } from "./CartProvider";
+import { FulfillmentPicker, OrderTotals, usePickupEvents, type FulfillmentChoice } from "./Fulfillment";
 import { ProductArt } from "./ProductArt";
 
 export function CartView() {
   const { items, hydrated, subtotal, count, maxQty, getProduct, setQty, remove } = useCart();
   const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [choice, setChoice] = useState<FulfillmentChoice>({ fulfillment: "ship", pickupEventId: "" });
+  const events = usePickupEvents();
+  const athHref =
+    choice.fulfillment === "pickup"
+      ? `/checkout/athmovil?f=pickup&event=${encodeURIComponent(choice.pickupEventId)}`
+      : "/checkout/athmovil";
 
   async function checkout() {
     setCheckingOut(true);
@@ -18,7 +25,11 @@ export function CartView() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: items.map(({ slug, size, qty }) => ({ slug, size, qty })) }),
+        body: JSON.stringify({
+          items: items.map(({ slug, size, qty }) => ({ slug, size, qty })),
+          fulfillment: choice.fulfillment,
+          pickupEventId: choice.pickupEventId,
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (res.ok && data.url) {
@@ -104,26 +115,20 @@ export function CartView() {
 
       <aside className="summary" aria-labelledby="summary-title">
         <h2 id="summary-title">Order summary</h2>
-        <div className="summary__row">
-          <span className="muted">
-            Items ({count})
-          </span>
-          <span>{formatPrice(subtotal)}</span>
+        <FulfillmentPicker value={choice} onChange={setChoice} subtotal={subtotal} events={events} />
+        <OrderTotals subtotal={subtotal} count={count} fulfillment={choice.fulfillment} />
+        <div className="pay-buttons">
+          <button type="button" className="btn btn--pink btn--block" onClick={checkout} disabled={checkingOut}>
+            {checkingOut ? "Redirecting…" : "Pay with card"}
+          </button>
+          <Link href={athHref} className="btn btn--ath btn--block">
+            Pay with ATH Móvil
+          </Link>
         </div>
-        <div className="summary__row">
-          <span className="muted">Shipping</span>
-          <span className="muted">At checkout</span>
-        </div>
-        <div className="summary__row summary__row--total">
-          <strong>Subtotal</strong>
-          <strong className="price">{formatPrice(subtotal)}</strong>
-        </div>
-        <p className="muted" style={{ fontSize: "0.875rem" }}>
-          Shipping and taxes are calculated at checkout. Secure payment by Stripe.
+        <p className="muted summary__note">
+          Cards, Apple Pay and Google Pay are processed securely by Stripe. ATH Móvil payments are approved in your
+          ATH Móvil app.
         </p>
-        <button type="button" className="btn btn--pink btn--block" onClick={checkout} disabled={checkingOut}>
-          {checkingOut ? "Redirecting…" : "Checkout"}
-        </button>
         <div role="alert" aria-live="assertive">
           {error && <p className="notice notice--error">{error}</p>}
         </div>

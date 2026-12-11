@@ -17,6 +17,7 @@
     "@fontsource/big-shoulders-display": "^5.3.1",
     "@fontsource/yellowtail": "^5.3.1",
     "next": "^15.5.0",
+    "nodemailer": "^7.0.13",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "stripe": "^18.0.0"
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.0",
     "@types/node": "^22.10.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "eslint": "^9.20.0",
