@@ -37,7 +37,16 @@ export function ProductArt({ product, sizes = "(min-width: 1100px) 25vw, (min-wi
   if (product.image) {
     return (
       <div className={`product-art ${className ?? ""}`}>
-        <Image src={product.image} alt={product.name} fill sizes={sizes} priority={priority} style={{ objectFit: "cover" }} />
+        <Image
+          src={product.image}
+          alt={product.name}
+          fill
+          sizes={sizes}
+          priority={priority}
+          // Admin uploads (/media/…) are served by a route, not from /public, so skip the optimizer
+          unoptimized={product.image.startsWith("/media/")}
+          style={{ objectFit: "cover" }}
+        />
       </div>
     );
   }

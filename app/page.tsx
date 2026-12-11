@@ -13,8 +13,8 @@ import { bio } from "@/lib/site";
 // Re-render hourly so "upcoming" events stay current
 export const revalidate = 3600;
 
-export default function HomePage() {
-  const featured = getFeaturedProducts(4);
+export default async function HomePage() {
+  const featured = await getFeaturedProducts(4);
   const upcoming = getUpcomingEvents(3);
 
   return (

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { CartProvider } from "@/components/CartProvider";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { products } from "@/lib/products";
+import { getProducts } from "@/lib/products";
 import { site } from "@/lib/site";
 // Self-hosted fonts (no Google Fonts request)
 import "@fontsource/barlow/400";
@@ -45,7 +45,8 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const products = await getProducts();
   return (
     <html lang="en">
       <body>

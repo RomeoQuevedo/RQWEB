@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      {/* Hidden admin entrance (Ctrl+Alt+A). Only included by `npm run dev`, never in the deployed site. */}
-      {process.env.NODE_ENV === "development" && <AdminShortcut />}
+      {/* Ctrl+Alt+A opens the admin panel (/admin, PIN required) */}
+      <AdminShortcut />
       <PageHeader title="About Romeo" script="De La Habana al ring">
         <p>
           {site.nickname} · Professional wrestler from {site.hometown}.

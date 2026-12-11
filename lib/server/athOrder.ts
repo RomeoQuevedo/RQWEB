@@ -1,10 +1,10 @@
-import type { OrderEmail } from "./orderEmail";
+import type { NewOrder } from "./orderStore";
 
 /** What travels inside the sealed ATH Móvil ticket */
 export type AthTicket = {
   ecommerceId: string;
   authToken: string;
-  order: Omit<OrderEmail, "reference">;
+  order: Omit<NewOrder, "key" | "method" | "paymentRef">;
 };
 
 export type Customer = {

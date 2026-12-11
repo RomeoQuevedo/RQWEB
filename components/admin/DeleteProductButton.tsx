@@ -16,7 +16,7 @@ export function DeleteProductButton({ id, name, label = "Delete" }: { id: string
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(data.error ?? "Couldn't delete the product.");
       }
-      router.push(`/admin?deleted=${encodeURIComponent(name)}`);
+      router.push(`/admin/products?deleted=${encodeURIComponent(name)}`);
       router.refresh();
     } catch (err) {
       window.alert(err instanceof Error ? err.message : "Couldn't delete the product.");

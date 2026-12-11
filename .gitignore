@@ -9,3 +9,6 @@ next-env.d.ts
 .vercel
 npm-debug.log*
 .DS_Store
+
+# Local store data (products, stock, orders, uploads) used by `npm run dev`
+/.data

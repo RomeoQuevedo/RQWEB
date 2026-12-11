@@ -3,7 +3,7 @@ import path from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
 import { slugify } from "@/lib/productValidation";
 import { guardAdminRequest } from "@/lib/server/adminGuard";
-import { UPLOAD_DIR } from "@/lib/server/productStore";
+import { uploadsDir } from "@/lib/server/dataStore";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ function sniffImage(buf: Buffer): "jpg" | "png" | "webp" | "avif" | null {
 }
 
 export async function POST(req: NextRequest) {
-  const blocked = guardAdminRequest(req, { mutating: true });
+  const blocked = await guardAdminRequest(req, { mutating: true });
   if (blocked) return blocked;
 
   let form: FormData;
@@ -46,8 +46,8 @@ export async function POST(req: NextRequest) {
 
   const hint = slugify(typeof form.get("slug") === "string" ? (form.get("slug") as string) : "") || "product";
   const filename = `${hint}-${Date.now().toString(36)}.${ext}`;
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
-  await fs.writeFile(path.join(UPLOAD_DIR, filename), buf);
+  await fs.mkdir(uploadsDir(), { recursive: true });
+  await fs.writeFile(path.join(uploadsDir(), filename), buf);
 
-  return NextResponse.json({ path: `/products/${filename}` }, { status: 201 });
+  return NextResponse.json({ path: `/media/${filename}` }, { status: 201 });
 }

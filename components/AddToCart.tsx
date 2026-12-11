@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import type { Product } from "@/lib/products";
+import { stockFor, type Product } from "@/lib/productTypes";
 import { useCart } from "./CartProvider";
 
-export function AddToCart({ product }: { product: Pick<Product, "slug" | "name" | "sizes"> }) {
+export function AddToCart({ product }: { product: Pick<Product, "slug" | "name" | "sizes" | "inventory"> }) {
   const { add, maxQty } = useCart();
   const [size, setSize] = useState<string | undefined>(undefined);
   const [qty, setQty] = useState(1);
@@ -13,9 +13,16 @@ export function AddToCart({ product }: { product: Pick<Product, "slug" | "name" 
   const [added, setAdded] = useState<string | null>(null);
 
   const needsSize = !!product.sizes?.length;
+  const left = (s?: string) => stockFor(product, s);
+  const sizeSoldOut = (s: string) => left(s) === 0;
+  const allSoldOut = needsSize ? product.sizes!.every(sizeSoldOut) : left() === 0;
+  // Units left for the current choice (undefined = not tracked)
+  const remaining = needsSize ? (size ? left(size) : undefined) : left();
+  const maxForChoice = Math.max(1, Math.min(maxQty, remaining ?? maxQty));
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (allSoldOut || (remaining !== undefined && remaining < qty)) return;
     if (needsSize && !size) {
       setSizeError(true);
       return;
@@ -35,18 +42,23 @@ export function AddToCart({ product }: { product: Pick<Product, "slug" | "name" 
         >
           <legend>Size</legend>
           {product.sizes!.map((s) => (
-            <label key={s} className="size-option">
+            <label key={s} className={`size-option${sizeSoldOut(s) ? " size-option--out" : ""}`}>
               <input
                 type="radio"
                 name="size"
                 value={s}
                 checked={size === s}
+                disabled={sizeSoldOut(s)}
                 onChange={() => {
                   setSize(s);
                   setSizeError(false);
+                  setQty((q) => Math.min(q, Math.max(1, left(s) ?? maxQty)));
                 }}
               />
-              <span>{s}</span>
+              <span>
+                {s}
+                {sizeSoldOut(s) && <span className="visually-hidden"> (sold out)</span>}
+              </span>
             </label>
           ))}
           {sizeError && (
@@ -69,8 +81,8 @@ export function AddToCart({ product }: { product: Pick<Product, "slug" | "name" 
           <button
             type="button"
             aria-label="Increase quantity"
-            disabled={qty >= maxQty}
-            onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+            disabled={qty >= maxForChoice}
+            onClick={() => setQty((q) => Math.min(maxForChoice, q + 1))}
           >
             +
           </button>
@@ -78,13 +90,17 @@ export function AddToCart({ product }: { product: Pick<Product, "slug" | "name" 
       </div>
 
       <div className="add-to-cart__row">
-        <button type="submit" className="btn btn--pink">
-          Add to Cart
+        <button type="submit" className="btn btn--pink" disabled={allSoldOut}>
+          {allSoldOut ? "Sold out" : "Add to Cart"}
         </button>
         <Link href="/cart" className="btn btn--sand">
           View cart
         </Link>
       </div>
+
+      {!allSoldOut && remaining !== undefined && remaining <= 5 && (
+        <p className="stock-note">Only {remaining} left{size ? ` in size ${size}` : ""}.</p>
+      )}
 
       <div role="status" aria-live="polite">
         {added && <p className="notice notice--success">{added}</p>}

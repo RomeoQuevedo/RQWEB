@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { StoreGrid } from "@/components/StoreGrid";
-import { products } from "@/lib/products";
+import { getProducts } from "@/lib/products";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   openGraph: { title: `Store · ${site.name}`, url: "/store" },
 };
 
-export default function StorePage() {
+export default async function StorePage() {
+  const products = await getProducts();
   return (
     <>
       <PageHeader title="Official store" script="Tienda oficial">

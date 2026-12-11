@@ -30,7 +30,7 @@ export type ValidationResult = { ok: true; product: ProductInput } | { ok: false
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
-const IMAGE_RE = /^\/products\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp|avif)$/;
+const IMAGE_RE = /^\/(?:products|media)\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp|avif)$/;
 
 /** Stripe's minimum charge is $0.50 */
 export const MIN_PRICE = 50;
@@ -125,7 +125,7 @@ export function validateProductInput(
   }
 
   const image = str(input.image);
-  if (image && !IMAGE_RE.test(image)) errors.image = "Photo must be an uploaded file in /products/.";
+  if (image && !IMAGE_RE.test(image)) errors.image = "Photo must be an uploaded file.";
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 

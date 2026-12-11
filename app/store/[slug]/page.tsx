@@ -5,20 +5,21 @@ import { AddToCart } from "@/components/AddToCart";
 import { Price, ProductCard } from "@/components/ProductCard";
 import { ProductArt } from "@/components/ProductArt";
 import { SectionTitle } from "@/components/SectionTitle";
-import { getProduct, getRelatedProducts, products } from "@/lib/products";
+import { getProduct, getProducts, getRelatedProducts, isSoldOut } from "@/lib/products";
 import { site } from "@/lib/site";
 
 type Params = { slug: string };
 
-export const dynamicParams = false;
+// Products added later in the admin panel are rendered on first visit
+export const dynamicParams = true;
 
-export function generateStaticParams(): Params[] {
-  return products.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams(): Promise<Params[]> {
+  return (await getProducts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProduct(slug);
   if (!product) return { title: "Product not found" };
   return {
     title: product.name,
@@ -35,10 +36,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function ProductPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProduct(slug);
   if (!product) notFound();
 
-  const related = getRelatedProducts(product, 4);
+  const related = await getRelatedProducts(product, 4);
+  const soldOut = isSoldOut(product);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -52,7 +54,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       "@type": "Offer",
       priceCurrency: "USD",
       price: (product.price / 100).toFixed(2),
-      availability: "https://schema.org/InStock",
+      availability: soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
       url: new URL(`/store/${product.slug}`, site.url).toString(),
     },
   };
@@ -117,7 +119,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
       <script
         type="application/ld+json"
-        // Static, server-built data from lib/products.ts
+        // Server-built data from the product catalog
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
     </>

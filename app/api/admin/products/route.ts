@@ -6,13 +6,13 @@ import { createProduct, readProducts } from "@/lib/server/productStore";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const blocked = guardAdminRequest(req, { mutating: false });
+  const blocked = await guardAdminRequest(req, { mutating: false });
   if (blocked) return blocked;
   return NextResponse.json({ products: await readProducts() });
 }
 
 export async function POST(req: NextRequest) {
-  const blocked = guardAdminRequest(req, { mutating: true });
+  const blocked = await guardAdminRequest(req, { mutating: true });
   if (blocked) return blocked;
 
   let body: unknown;

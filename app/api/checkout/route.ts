@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const priced = priceCart(body);
+  const priced = await priceCart(body);
   if (!priced.ok) return NextResponse.json({ error: priced.error }, { status: 400 });
   const { lines, shipping, fulfillment, pickupEvent } = priced.cart;
 

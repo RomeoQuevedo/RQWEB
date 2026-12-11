@@ -2,14 +2,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { athConfig, authorizePayment, findPayment, openTicket } from "@/lib/server/athmovil";
 import type { AthTicket } from "@/lib/server/athOrder";
 import { sendOrderEmails } from "@/lib/server/orderEmail";
+import { recordOrder } from "@/lib/server/orderStore";
 
-// Payments this server process has already charged / emailed, so a repeated poll never does either twice.
+// Payments this server process is charging right now, so two quick polls never authorize twice.
 const authorizing = new Map<string, ReturnType<typeof authorizePayment>>();
-const emailed = new Set<string>();
 
 /**
  * Polled by the ATH Móvil checkout page. When the buyer approves the payment in the app (CONFIRM),
- * the server completes it (/authorization) and emails the order.
+ * the server completes it (/authorization), saves the order and emails it.
  */
 export async function POST(req: NextRequest) {
   const config = athConfig();
@@ -33,12 +33,19 @@ export async function POST(req: NextRequest) {
       referenceNumber = result.referenceNumber ?? referenceNumber;
     }
 
-    if (status === "COMPLETED" && !emailed.has(ticket.ecommerceId)) {
-      emailed.add(ticket.ecommerceId);
-      await sendOrderEmails({ ...ticket.order, reference: referenceNumber ?? ticket.ecommerceId });
+    let orderId: string | undefined;
+    if (status === "COMPLETED") {
+      const { order, created } = await recordOrder({
+        ...ticket.order,
+        key: `athm:${ticket.ecommerceId}`,
+        method: "athmovil",
+        paymentRef: referenceNumber ?? ticket.ecommerceId,
+      });
+      orderId = order.id;
+      if (created) await sendOrderEmails(order);
     }
 
-    return NextResponse.json({ status: status ?? "OPEN", reference: status === "COMPLETED" ? referenceNumber : undefined });
+    return NextResponse.json({ status: status ?? "OPEN", ...(orderId ? { reference: orderId } : {}) });
   } catch (err) {
     authorizing.delete(ticket.ecommerceId);
     console.error("[athmovil] status check failed:", err);

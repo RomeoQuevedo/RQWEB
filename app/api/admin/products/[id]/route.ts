@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function PUT(req: NextRequest, { params }: Ctx) {
-  const blocked = guardAdminRequest(req, { mutating: true });
+  const blocked = await guardAdminRequest(req, { mutating: true });
   if (blocked) return blocked;
   const { id } = await params;
 
@@ -30,7 +30,7 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
 }
 
 export async function DELETE(req: NextRequest, { params }: Ctx) {
-  const blocked = guardAdminRequest(req, { mutating: true });
+  const blocked = await guardAdminRequest(req, { mutating: true });
   if (blocked) return blocked;
   const { id } = await params;
 

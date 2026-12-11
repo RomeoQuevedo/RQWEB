@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
-import type { Product } from "@/lib/products";
+import { isSoldOut, type Product } from "@/lib/productTypes";
 import { ProductArt } from "./ProductArt";
 
 export function ProductCard({ product }: { product: Product }) {
   return (
     <div className="product-card-wrap">
       <Link href={`/store/${product.slug}`} className="product-card">
-        {product.badge && (
-          <span className={`badge ${product.badge === "Signed" ? "badge--gold" : ""}`}>{product.badge}</span>
+        {isSoldOut(product) ? (
+          <span className="badge badge--soldout">Sold out</span>
+        ) : (
+          product.badge && (
+            <span className={`badge ${product.badge === "Signed" ? "badge--gold" : ""}`}>{product.badge}</span>
+          )
         )}
         <ProductArt product={product} />
         <div className="product-card__body">

@@ -45,6 +45,29 @@ export type Product = {
    * with details (like the "RQ" print) in `bg`, over a Miami/Havana `scene`.
    */
   colors: { bg: string; accent: string; icon: ProductIcon; scene?: ProductScene };
-  /** Path to a real photo in /public/products (e.g. "/products/tee.jpg"). When set, it replaces the placeholder art. */
+  /**
+   * Path to a real photo: "/products/…" (kept in Git) or "/media/…" (uploaded in the admin panel).
+   * When set, it replaces the placeholder art.
+   */
   image?: string;
+  /**
+   * Units in stock, per size (or under "one" for products without sizes). A size that isn't listed
+   * isn't tracked and is always available. Edited on the admin Inventory page.
+   */
+  inventory?: Record<string, number>;
 };
+
+/** Key used in `inventory` for products without sizes */
+export const ONE_SIZE = "one";
+
+/** Units left for a size, or `undefined` when that size isn't tracked (always available). */
+export function stockFor(product: Pick<Product, "inventory">, size?: string): number | undefined {
+  const n = product.inventory?.[size ?? ONE_SIZE];
+  return typeof n === "number" ? Math.max(0, n) : undefined;
+}
+
+/** True when every size (or the single item) is tracked and at zero. */
+export function isSoldOut(product: Pick<Product, "inventory" | "sizes">): boolean {
+  const keys = product.sizes?.length ? product.sizes : [ONE_SIZE];
+  return keys.every((k) => stockFor(product, k === ONE_SIZE ? undefined : k) === 0);
+}

@@ -1,86 +1,124 @@
-// Server-only: reads and writes data/products.json and product photos in public/products.
-// Used by the admin panel, which only runs in local development.
+// Server-only: the product catalog, stored in DATA_DIR/products.json (see dataStore.ts).
+// Uploaded photos are stored in DATA_DIR/uploads and served at /media/<file>.
 
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { revalidatePath } from "next/cache";
 import type { Product } from "@/lib/productTypes";
 import type { ProductInput } from "@/lib/productValidation";
+import { readJson, transact, uploadsDir } from "./dataStore";
 
-const DATA_FILE = path.join(process.cwd(), "data", "products.json");
-export const UPLOAD_DIR = path.join(process.cwd(), "public", "products");
+const FILE = "products.json";
 
-/** The admin panel edits files on disk, so it only exists while running `npm run dev` locally. */
-export function adminEnabled(): boolean {
-  return process.env.NODE_ENV === "development";
+export function readProducts(): Promise<Product[]> {
+  return readJson<Product[]>(FILE, []);
 }
 
-export async function readProducts(): Promise<Product[]> {
-  const raw = await fs.readFile(DATA_FILE, "utf8");
-  return JSON.parse(raw) as Product[];
-}
-
-// Serialize writes so two quick saves can't interleave.
-let queue: Promise<unknown> = Promise.resolve();
-
-function withLock<T>(fn: () => Promise<T>): Promise<T> {
-  const run = queue.then(fn, fn);
-  queue = run.catch(() => undefined);
-  return run;
-}
-
-async function writeProducts(list: Product[]): Promise<void> {
-  const json = `${JSON.stringify(list, null, 2)}\n`;
-  const tmp = `${DATA_FILE}.tmp`;
+/** Rebuild the store pages after the catalog or stock changes. */
+export function refreshStorePages() {
   try {
-    await fs.writeFile(tmp, json, "utf8");
-    await fs.rename(tmp, DATA_FILE);
+    revalidatePath("/", "layout");
   } catch {
-    // Sync tools (e.g. OneDrive) can briefly lock the file and block the rename; fall back to a direct write.
-    await fs.writeFile(DATA_FILE, json, "utf8");
-    await fs.rm(tmp, { force: true });
+    // Outside a request (e.g. a script): nothing to refresh
   }
 }
 
 /** Delete a previously uploaded photo if no remaining product uses it. */
 async function removeUnusedImage(image: string | undefined, remaining: Product[]) {
-  if (!image || !image.startsWith("/products/")) return;
+  if (!image || !image.startsWith("/media/")) return;
   if (remaining.some((p) => p.image === image)) return;
-  const file = path.join(UPLOAD_DIR, path.basename(image));
-  await fs.rm(file, { force: true }).catch(() => undefined);
+  await fs.rm(path.join(uploadsDir(), path.basename(image)), { force: true }).catch(() => undefined);
 }
 
-export function createProduct(input: ProductInput): Promise<Product> {
-  return withLock(async () => {
-    const list = await readProducts();
-    const product: Product = { id: `p-${randomUUID().slice(0, 8)}`, ...input };
-    await writeProducts([...list, product]);
-    return product;
+export async function createProduct(input: ProductInput): Promise<Product> {
+  const product = await transact(async ({ read, write }) => {
+    const list = await read<Product[]>(FILE, []);
+    const created: Product = { id: `p-${randomUUID().slice(0, 8)}`, ...input };
+    await write(FILE, [...list, created]);
+    return created;
   });
+  refreshStorePages();
+  return product;
 }
 
-export function updateProduct(id: string, input: ProductInput): Promise<Product | null> {
-  return withLock(async () => {
-    const list = await readProducts();
+export async function updateProduct(id: string, input: ProductInput): Promise<Product | null> {
+  const product = await transact(async ({ read, write }) => {
+    const list = await read<Product[]>(FILE, []);
     const index = list.findIndex((p) => p.id === id);
     if (index === -1) return null;
     const previous = list[index];
-    const product: Product = { id, ...input };
-    const next = list.map((p, i) => (i === index ? product : p));
-    await writeProducts(next);
-    if (previous.image !== product.image) await removeUnusedImage(previous.image, next);
-    return product;
+    // Stock is edited on the Inventory page, so keep it (dropping sizes that no longer exist)
+    const inventory = keepInventory(previous.inventory, input.sizes);
+    const updated: Product = { id, ...input, ...(inventory ? { inventory } : {}) };
+    const next = list.map((p, i) => (i === index ? updated : p));
+    await write(FILE, next);
+    if (previous.image !== updated.image) await removeUnusedImage(previous.image, next);
+    return updated;
   });
+  refreshStorePages();
+  return product;
 }
 
-export function deleteProduct(id: string): Promise<boolean> {
-  return withLock(async () => {
-    const list = await readProducts();
+function keepInventory(inv: Product["inventory"], sizes: string[] | undefined) {
+  if (!inv) return undefined;
+  const keys = sizes?.length ? sizes : ["one"];
+  const kept = Object.fromEntries(Object.entries(inv).filter(([k]) => keys.includes(k)));
+  return Object.keys(kept).length ? kept : undefined;
+}
+
+export async function deleteProduct(id: string): Promise<boolean> {
+  const deleted = await transact(async ({ read, write }) => {
+    const list = await read<Product[]>(FILE, []);
     const target = list.find((p) => p.id === id);
     if (!target) return false;
     const next = list.filter((p) => p.id !== id);
-    await writeProducts(next);
+    await write(FILE, next);
     await removeUnusedImage(target.image, next);
     return true;
   });
+  refreshStorePages();
+  return deleted;
+}
+
+/** Saves stock counts from the Inventory page. `counts[productId][sizeOrOne]` = units, or null to stop tracking. */
+export async function setInventory(counts: Record<string, Record<string, number | null>>): Promise<void> {
+  await transact(async ({ read, write }) => {
+    const list = await read<Product[]>(FILE, []);
+    const next = list.map((p) => {
+      const change = counts[p.id];
+      if (!change) return p;
+      const keys = p.sizes?.length ? p.sizes : ["one"];
+      const inv: Record<string, number> = { ...(p.inventory ?? {}) };
+      for (const k of keys) {
+        if (!(k in change)) continue;
+        const v = change[k];
+        if (v === null) delete inv[k];
+        else inv[k] = v;
+      }
+      const rest: Product = { ...p };
+      delete rest.inventory;
+      return Object.keys(inv).length ? { ...rest, inventory: inv } : rest;
+    });
+    await write(FILE, next);
+  });
+  refreshStorePages();
+}
+
+/** Takes sold units out of stock (only for sizes that are tracked). Can go below zero if oversold. */
+export async function deductStock(lines: { productId: string; size?: string; qty: number }[]): Promise<void> {
+  await transact(async ({ read, write }) => {
+    const list = await read<Product[]>(FILE, []);
+    let changed = false;
+    for (const l of lines) {
+      const p = list.find((x) => x.id === l.productId);
+      const key = l.size ?? "one";
+      if (p?.inventory && typeof p.inventory[key] === "number") {
+        p.inventory[key] -= l.qty;
+        changed = true;
+      }
+    }
+    if (changed) await write(FILE, list);
+  });
+  refreshStorePages();
 }

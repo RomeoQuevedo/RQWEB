@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { athConfig, createPayment, sealTicket } from "@/lib/server/athmovil";
 import { allowAttempt, clientKey, parseCustomer, type AthTicket } from "@/lib/server/athOrder";
-import { eventLabel, lineLabel, priceCart } from "@/lib/server/cart";
+import { eventLabel, priceCart } from "@/lib/server/cart";
 import { ATHM_MAX_CENTS, ATHM_MIN_CENTS, ATHM_TIMEOUT_SECONDS } from "@/lib/shop";
 
 /** Starts an ATH Móvil payment. The buyer then approves it in the ATH Móvil app on their phone. */
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const priced = priceCart(body);
+  const priced = await priceCart(body);
   if (!priced.ok) return NextResponse.json({ error: priced.error }, { status: 400 });
   const cart = priced.cart;
 
@@ -33,13 +33,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Too many payment attempts. Please wait a few minutes." }, { status: 429 });
   }
 
-  const lines = cart.lines.map((l) => ({ label: lineLabel(l), qty: l.qty, lineTotal: l.lineTotal }));
   const a = customer.address;
   const order: AthTicket["order"] = {
-    name: customer.name,
-    email: customer.email,
-    phone: customer.phone,
-    lines,
+    customer: { name: customer.name, email: customer.email, phone: customer.phone },
+    lines: cart.lines.map((l) => ({
+      productId: l.product.id,
+      slug: l.product.slug,
+      name: l.product.name,
+      ...(l.size ? { size: l.size } : {}),
+      qty: l.qty,
+      unitPrice: l.product.price,
+    })),
     subtotal: cart.subtotal,
     shipping: cart.shipping,
     total: cart.total,

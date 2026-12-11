@@ -7,7 +7,7 @@ export function ExitAdminButton() {
 
   async function exit() {
     await fetch("/api/admin/session", { method: "DELETE" }).catch(() => undefined);
-    router.push("/about");
+    router.push("/admin/login");
     router.refresh();
   }
 

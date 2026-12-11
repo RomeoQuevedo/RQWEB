@@ -2716,3 +2716,208 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* Admin PIN prompt (local development only) */
+.pin-dialog {
+  width: min(360px, calc(100vw - 32px));
+  padding: 24px;
+  background: var(--panel);
+  color: var(--sand);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.pin-dialog::backdrop {
+  background: rgba(14, 5, 24, 0.75);
+}
+
+.pin-dialog__form {
+  display: grid;
+  gap: 16px;
+}
+
+.pin-dialog__form h2 {
+  font-size: 1.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.pin-dialog__input {
+  font-size: 1.5rem;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+/* Stock */
+.badge--soldout {
+  background: var(--ink);
+  color: var(--sand);
+}
+
+.size-option--out span {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.size-option--out {
+  cursor: not-allowed;
+}
+
+.stock-note {
+  margin: 0;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* Admin: navigation, sign-in, orders, inventory */
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-weight: 600;
+}
+
+.admin-nav a {
+  color: var(--sand);
+}
+
+.admin-nav a:hover {
+  color: var(--teal);
+}
+
+.pin-card {
+  display: grid;
+  gap: 14px;
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 28px;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.pin-card h1 {
+  font-size: 2rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.pin-card label {
+  font-weight: 600;
+}
+
+.pin-card__input {
+  font-size: 1.5rem;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.admin-filters a {
+  padding: 6px 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--sand);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.admin-filters a[aria-current="page"] {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--on-bright);
+}
+
+.admin-row--order {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+
+.status--new {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.status--shipped,
+.status--picked_up {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.status--canceled,
+.tag--danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.admin-subheading {
+  margin-bottom: 12px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.order-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.order-address {
+  display: grid;
+  gap: 2px;
+  font-style: normal;
+}
+
+.inventory__row {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.inventory__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.inventory__cell {
+  display: grid;
+  gap: 4px;
+  width: 76px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.inventory__cell .input {
+  min-height: 40px;
+  padding: 6px 10px;
+  text-align: center;
+}
+
+.inventory__cell.is-out .input {
+  border-color: var(--danger);
+}
+
+.inventory__bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px 0;
+  background: var(--dusk);
+}

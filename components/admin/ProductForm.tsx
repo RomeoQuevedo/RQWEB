@@ -191,7 +191,7 @@ export function ProductForm({ product }: { product?: Product }) {
         setSaving(false);
         return;
       }
-      router.push(`/admin?saved=${encodeURIComponent(state.name.trim())}`);
+      router.push(`/admin/products?saved=${encodeURIComponent(state.name.trim())}`);
       router.refresh();
     } catch {
       setFormError("Couldn't reach the server. Is `npm run dev` still running?");
@@ -434,7 +434,7 @@ export function ProductForm({ product }: { product?: Product }) {
             {saving ? "Saving…" : isEdit ? "Save changes" : "Add product"}
           </button>
           <div role="alert">{formError && <p className="notice notice--error">{formError}</p>}</div>
-          <Link href="/admin" className="btn btn--sand btn--block">
+          <Link href="/admin/products" className="btn btn--sand btn--block">
             Cancel
           </Link>
           {isEdit && (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClearCart } from "@/components/ClearCart";
+import { recordStripeSession, stripeClient } from "@/lib/server/stripeOrders";
 
 export const metadata: Metadata = {
   title: "Order confirmed",
@@ -10,10 +11,20 @@ export const metadata: Metadata = {
 export default async function CheckoutSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ method?: string; ref?: string }>;
+  searchParams: Promise<{ method?: string; ref?: string; session_id?: string }>;
 }) {
-  const { method, ref } = await searchParams;
-  const athReference = method === "athmovil" && ref ? ref.replace(/[^\w-]/g, "").slice(0, 40) : null;
+  const { method, ref, session_id } = await searchParams;
+  let orderNumber = method === "athmovil" && ref ? ref.replace(/[^\w-]/g, "").slice(0, 40) : null;
+
+  // Card payments: save the order now in case the Stripe webhook hasn't (it's a no-op if it has)
+  const stripe = stripeClient();
+  if (stripe && session_id && /^cs_[A-Za-z0-9_]+$/.test(session_id)) {
+    try {
+      orderNumber = (await recordStripeSession(stripe, session_id))?.id ?? orderNumber;
+    } catch (err) {
+      console.error("[stripe] Couldn't save order from the thank-you page:", err);
+    }
+  }
   return (
     <div className="container center-page">
       <ClearCart />
@@ -25,9 +36,9 @@ export default async function CheckoutSuccessPage({
         Thanks for supporting Romeo. A receipt is on its way to your email. We&apos;ll send tracking details when your
         order ships, or bring the receipt to the event if you chose pickup.
       </p>
-      {athReference && (
+      {orderNumber && (
         <p className="muted">
-          ATH Móvil reference: <strong>{athReference}</strong>
+          Order number: <strong>{orderNumber}</strong>
         </p>
       )}
       <div className="btn-row">

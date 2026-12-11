@@ -55,6 +55,9 @@ Other scripts:
 | `ATHM_PRIVATE_TOKEN`   | For ATH Móvil     | Private token from the same screen. Keep it secret (server only). |
 | `ORDER_EMAIL_USER`     | For ATH Móvil     | Gmail address that sends ATH Móvil order emails (e.g. `elcubanorq@gmail.com`). |
 | `ORDER_EMAIL_APP_PASSWORD` | For ATH Móvil | A Google **app password** for that Gmail (Google Account → Security → 2-Step Verification → App passwords). Not the normal password. |
+| `STRIPE_WEBHOOK_SECRET` | Recommended | Signing secret of the Stripe webhook (`whsec_…`), so card orders are saved even if the buyer closes the page. |
+| `ADMIN_PIN`            | For the admin     | PIN for `/admin`. Without it the admin panel is turned off. |
+| `DATA_DIR`             | Optional          | Folder for products, stock, orders and uploaded photos. Default: `<home>/rq-store-data` on the server, `.data/` locally. |
 
 Never commit `.env.local` — it's already in `.gitignore`.
 
@@ -70,7 +73,7 @@ app/
   cart/                    Cart page
   checkout/success/        Post-payment page (clears the cart)
   contact/                 Bookings & press form
-  admin/                   Store admin panel (local dev only)
+  admin/                   Store admin: orders, inventory, products (PIN required)
   api/checkout/route.ts    Creates a Stripe Checkout Session (server-validated prices)
   api/contact/route.ts     Contact form endpoint (logs; TODO: email provider)
   sitemap.ts, robots.ts, opengraph-image.tsx, icon.svg
@@ -79,14 +82,14 @@ components/                Navbar, Footer, Hero, PageHeader, SunsetBand, Product
   art/                     Original SVG illustrations (hero panels, palms, sun, skyline)
 lib/
   site.ts                  Name, nickname, bio, stats, ring stats, timeline, championships, socials
-  products.ts              Reads the catalog from data/products.json (source of truth for prices)
+  products.ts              Reads the catalog from the data store (source of truth for prices)
   productTypes.ts          Product type + option lists
   productValidation.ts     Product validation shared by the admin form and API
   server/                  Admin file storage + request guard (server only)
   events.ts                Events calendar
   format.ts                Price/date formatting
-data/products.json         The product catalog (edited by the admin panel)
-public/products/           Product photos (uploaded by the admin panel)
+data/products.json         Starting product catalog, copied into the data store on first run
+public/products/           Product photos kept in Git (admin uploads go to the data store, served at /media/)
 ```
 
 ## Editing content
@@ -98,42 +101,50 @@ All editable content lives in `lib/`:
 - **`lib/events.ts`** — add an object per event. `date` is `YYYY-MM-DD`; events on or after today are
   "upcoming", older ones move to "Past events" automatically (pages re-render hourly). Omit `ticketUrl`
   to show "Tickets TBA".
-- **Products** — use the admin panel (see below).
+- **Products** — use the admin panel (see Store admin below).
 
-## Managing products (admin panel)
+## Store admin (orders, inventory, products)
 
-The store has an admin panel for adding, editing and deleting products and uploading photos.
+The admin panel runs on the live site at **`/admin`** (and on your computer with `npm run dev`). It asks
+for the PIN in `ADMIN_PIN`; without that setting the admin doesn't exist (404). Ctrl + Alt + A on the About
+page is a shortcut to it.
 
-1. Run `npm run dev`, open the **About** page (http://localhost:3000/about) and press **Ctrl + Alt + A**.
-   That unlocks the admin and opens it. There's no visible link anywhere on the site, and going to `/admin`
-   directly shows "page not found" until you've used the shortcut.
-2. **Add product**, or **Edit** / **Delete** any existing one. The form shows a live preview of the store card.
-3. Changes are saved to `data/products.json`, and uploaded photos to `public/products/`.
-4. To publish, commit and push those files. Vercel rebuilds the live site automatically:
+- **Orders**: every paid order (card or ATH Móvil) appears here automatically with the items, buyer, and
+  shipping address or pickup event. Mark it **Shipped** (add a tracking number) or **Picked up**, add a
+  private note, or download all orders as a CSV spreadsheet.
+- **Inventory**: units in stock for each product and size. Paid orders take units out automatically; a size
+  at 0 shows as sold out and can't be bought. Leave a box empty to not track that size.
+- **Products**: add, edit and delete products and upload photos. Changes show on the store right away.
 
-   ```bash
-   git add data public/products
-   git commit -m "Update store products"
-   git push
-   ```
+### Where the data lives
 
-How it's protected:
+Products, stock, orders and uploaded photos are saved as files in a data folder on the server
+(`lib/server/dataStore.ts`), **outside the app folder** so redeploys don't erase them:
 
-- The shortcut keeps the admin hidden; use **Exit admin** (top right of the admin) to lock it again. It also locks
-  when you close the browser or restart `npm run dev`. Hiding it is not the real protection, the points below are.
-- The admin panel **only exists while running `npm run dev` on your computer.** On the live site `/admin` and
-  `/api/admin/*` return 404, so nobody else can reach it.
-- `npm run dev` only listens on `127.0.0.1`, so other devices on your network can't open it either.
-- Admin requests must come from a `localhost` page in your own browser; other websites can't trigger changes.
+- Live site: `<home folder>/rq-store-data` by default, or the folder in `DATA_DIR`
+- `npm run dev`: `.data/` in the project (ignored by Git), so local testing never touches live orders
+
+The first time the site runs, it copies `data/products.json` (the version in Git) into the data folder.
+After that the admin panel edits the data folder, not Git. Back it up now and then (for example, download
+the orders CSV), and never delete it on the server.
+
+### Security
+
+- PIN tries are limited: 5 wrong PINs locks that visitor out for 15 minutes, and 25 wrong PINs in an hour
+  locks the admin login for everyone for an hour.
+- Sign-ins last 12 hours (or until **Exit admin**); changing `ADMIN_PIN` signs everyone out.
+- Admin changes must come from the site's own pages, so other websites can't act on your behalf.
+- A 6-digit PIN is fine with these limits, but a longer one is stronger. Change it any time in the
+  hosting settings (and in `.env.local` on your computer).
 
 Notes:
 
-- Prices are entered in dollars and stored in cents. The checkout API always uses these stored prices and
-  ignores any price sent by the browser.
+- Prices are entered in dollars and stored in cents. Checkout always uses these stored prices and stock
+  counts, and ignores any price sent by the browser.
 - Photos: JPG, PNG, WebP or AVIF, up to 5 MB; square images (e.g. 1200×1200) look best. Replacing or deleting a
   product removes its old photo file if no other product uses it.
 - Changing a product's URL (slug) changes its link, so old links to it will stop working.
-- You can also edit `data/products.json` by hand; the fields are defined in `lib/productTypes.ts`.
+- Product fields are defined in `lib/productTypes.ts`.
 
 Until a product has a photo, `ProductArt` draws an illustrated tile: the item shape over a Miami sunset,
 night skyline, beach or La Habana scene, picked with **Illustration scene** in the admin form.
@@ -159,8 +170,12 @@ The server always re-prices the cart from the catalog; the browser never sets pr
 2. Put it in `.env.local` as `STRIPE_SECRET_KEY=sk_test_…` and restart `npm run dev`.
 3. In the cart click **Pay with card** and use Stripe's test card `4242 4242 4242 4242`, any future
    expiry and any CVC.
-4. Stripe collects the address (when shipping) and phone, emails the receipt, and redirects to
-   `/checkout/success`. Orders and shipping addresses are in the Stripe Dashboard → Payments.
+4. Stripe collects the address (when shipping) and phone, and redirects to `/checkout/success`.
+   The order is saved in the admin panel (and emailed, if email is set up).
+5. **Webhook (recommended):** in the Stripe Dashboard → Developers → Webhooks, add an endpoint
+   `https://your-domain.com/api/stripe/webhook` with the events `checkout.session.completed` and
+   `checkout.session.async_payment_succeeded`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+   This saves the order even if the buyer closes the page before returning to the site.
 
 Switch to the `sk_live_…` key on Hostinger when you're ready to sell.
 
@@ -172,13 +187,13 @@ Uses the [ATH Móvil Payment Button API](https://github.com/evertec/ATHM-Payment
    their ATH Móvil phone number and (when shipping) their address.
 2. The site asks ATH Móvil to send a payment request to that phone. The buyer approves it in the
    ATH Móvil app within 10 minutes while the page waits.
-3. Once approved, the site completes the payment and emails the order (items, buyer, address or pickup
-   event) to `site.contactEmail`, with a copy to the buyer. Payments also appear in the ATH Business app.
+3. Once approved, the site completes the payment, saves the order in the admin panel, and emails it to
+   `site.contactEmail` with a copy to the buyer. Payments also appear in the ATH Business app.
 
 Setup: put `ATHM_PUBLIC_TOKEN`, `ATHM_PRIVATE_TOKEN`, `ORDER_EMAIL_USER` and `ORDER_EMAIL_APP_PASSWORD`
 in the environment. ATH Móvil has **no test mode**: test with a real $1–$5 order paid from a different
 ATH Móvil account, then refund it from the ATH Business app. Amounts must be $1.00–$1,500.00.
-If email isn't set up, orders are written to the server log instead.
+If email isn't set up, orders are still saved in the admin panel.
 
 ## Deploying to Hostinger (Business plan, Node.js app)
 
@@ -194,15 +209,19 @@ Every push to `main` rebuilds and redeploys it.
 3. Environment variables:
    - `NEXT_PUBLIC_SITE_URL` = `https://your-domain.com` (no trailing slash)
    - `STRIPE_SECRET_KEY` = your Stripe secret key
+   - `STRIPE_WEBHOOK_SECRET` = the Stripe webhook's signing secret (see Payments)
    - `ATHM_PUBLIC_TOKEN`, `ATHM_PRIVATE_TOKEN`, `ORDER_EMAIL_USER`, `ORDER_EMAIL_APP_PASSWORD` for ATH Móvil
-   - Leave any of them empty until ready; that payment option then shows a "not set up yet" message
+   - `ADMIN_PIN` = the admin panel PIN
+   - Optional `DATA_DIR` = folder for products, stock and orders (default `<home>/rq-store-data`).
+     It must be outside the app folder so redeploys don't erase it.
+   - Leave any payment setting empty until ready; that payment option then shows a "not set up yet" message
 4. Choose your Hostinger domain for the app and deploy. hPanel points the domain and issues the free
    SSL certificate.
 
 `NEXT_PUBLIC_SITE_URL` is baked in at build time, so redeploy after changing it.
 
-**Updating products:** the admin panel only runs on your computer (`npm run dev`, then Ctrl+Alt+A on
-the About page). Save your changes, then commit and push to `main`; Hostinger redeploys with them.
+**Updating products, stock and orders:** use the admin panel on the live site (`/admin`). No redeploy is
+needed. Code changes still go through GitHub (push to `main`) and leave the store data untouched.
 
 ## Launch checklist
 

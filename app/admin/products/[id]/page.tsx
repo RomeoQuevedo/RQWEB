@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductForm } from "@/components/admin/ProductForm";
+import { requireAdmin } from "@/lib/server/adminSession";
 import { readProducts } from "@/lib/server/productStore";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  await requireAdmin(`/admin/products/${id}`);
   const product = (await readProducts()).find((p) => p.id === id);
   if (!product) notFound();
 
@@ -14,7 +16,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         <nav aria-label="Breadcrumb">
           <ol className="breadcrumbs">
             <li>
-              <Link href="/admin">Products</Link>
+              <Link href="/admin/products">Products</Link>
             </li>
             <li aria-current="page">{product.name}</li>
           </ol>
